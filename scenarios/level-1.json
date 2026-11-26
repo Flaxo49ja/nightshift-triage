@@ -1,0 +1,390 @@
+{
+  "id": "73c543857b47",
+  "lang": "en",
+  "events": [
+    {
+      "id": "f0d941efc20ef6bb",
+      "ts": "2026-11-26T08:04:14.284194Z",
+      "host": "ws-01",
+      "provider": "journald",
+      "source": "systemd",
+      "event_type": "service_start",
+      "priority": 6,
+      "unit": "user@1000.service",
+      "user": null,
+      "pid": 1743,
+      "process": "systemd",
+      "cmdline": "/usr/lib/systemd/systemd --user",
+      "src_ip": null,
+      "src_port": null,
+      "message": "Started [systemd-run] /usr/sbin/true.",
+      "label": "attack_evidence"
+    },
+    {
+      "id": "364199d7f368231e",
+      "ts": "2026-11-26T08:04:14.361635Z",
+      "host": "ws-01",
+      "provider": "journald",
+      "source": "systemd",
+      "event_type": "unknown",
+      "priority": 5,
+      "unit": "user@1000.service",
+      "user": null,
+      "pid": 1743,
+      "process": "systemd",
+      "cmdline": "/usr/lib/systemd/systemd --user",
+      "src_ip": null,
+      "src_port": null,
+      "message": "Reload requested from client PID 160327 ('systemctl') (unit app-org.kde.konsole-63095.scope)...",
+      "label": "side_effect"
+    },
+    {
+      "id": "ca81dbb08deae29a",
+      "ts": "2026-11-26T08:04:14.362063Z",
+      "host": "ws-01",
+      "provider": "journald",
+      "source": "systemd",
+      "event_type": "unknown",
+      "priority": 6,
+      "unit": "user@1000.service",
+      "user": null,
+      "pid": 1743,
+      "process": "systemd",
+      "cmdline": "/usr/lib/systemd/systemd --user",
+      "src_ip": null,
+      "src_port": null,
+      "message": "Reloading...",
+      "label": "side_effect"
+    },
+    {
+      "id": "5cf5cf6065c8efae",
+      "ts": "2026-11-26T08:04:15.492895Z",
+      "host": "ws-01",
+      "provider": "journald",
+      "source": "systemd",
+      "event_type": "unknown",
+      "priority": 6,
+      "unit": "user@1000.service",
+      "user": null,
+      "pid": 1743,
+      "process": "systemd",
+      "cmdline": "/usr/lib/systemd/systemd --user",
+      "src_ip": null,
+      "src_port": null,
+      "message": "Reloading finished in 1127 ms.",
+      "label": "side_effect"
+    },
+    {
+      "id": "4ede820d0c81f9e2",
+      "ts": "2026-11-26T08:04:17.320843Z",
+      "host": "ws-01",
+      "provider": "journald",
+      "source": "systemd",
+      "event_type": "timer_run",
+      "priority": 6,
+      "unit": "note-sync.timer",
+      "user": null,
+      "pid": 1743,
+      "process": "systemd",
+      "cmdline": "/usr/lib/systemd/systemd --user",
+      "src_ip": null,
+      "src_port": null,
+      "message": "Started note-sync.timer.",
+      "label": "attack_evidence"
+    },
+    {
+      "id": "abc7b9ec5db9d59b",
+      "ts": "2026-11-26T08:04:17.331112Z",
+      "host": "ws-01",
+      "provider": "journald",
+      "source": "systemd",
+      "event_type": "service_start",
+      "priority": 6,
+      "unit": "user@1000.service",
+      "user": null,
+      "pid": 1743,
+      "process": "systemd",
+      "cmdline": "/usr/lib/systemd/systemd --user",
+      "src_ip": null,
+      "src_port": null,
+      "message": "Started [systemd-run] /usr/sbin/true.",
+      "label": "attack_evidence"
+    },
+    {
+      "id": "dfa1036e64606733",
+      "ts": "2026-11-26T08:04:19.746315Z",
+      "host": "ws-01",
+      "provider": "journald",
+      "source": "systemd",
+      "event_type": "service_start",
+      "priority": 6,
+      "unit": "user@1000.service",
+      "user": null,
+      "pid": 1743,
+      "process": "systemd",
+      "cmdline": "/usr/lib/systemd/systemd --user",
+      "src_ip": null,
+      "src_port": null,
+      "message": "Starting backup sync...",
+      "label": "benign"
+    },
+    {
+      "id": "d6f1c9f904be1158",
+      "ts": "2026-11-26T08:04:19.856196Z",
+      "host": "ws-01",
+      "provider": "journald",
+      "source": "systemd",
+      "event_type": "service_stop",
+      "priority": 6,
+      "unit": "note-sync.timer",
+      "user": null,
+      "pid": 1743,
+      "process": "systemd",
+      "cmdline": "/usr/lib/systemd/systemd --user",
+      "src_ip": null,
+      "src_port": null,
+      "message": "Stopped note-sync.timer.",
+      "label": "benign"
+    },
+    {
+      "id": "0fc76881b9e0ae2d",
+      "ts": "2026-11-26T08:04:19.946964Z",
+      "host": "ws-01",
+      "provider": "journald",
+      "source": "systemd",
+      "event_type": "unknown",
+      "priority": 5,
+      "unit": "user@1000.service",
+      "user": null,
+      "pid": 1743,
+      "process": "systemd",
+      "cmdline": "/usr/lib/systemd/systemd --user",
+      "src_ip": null,
+      "src_port": null,
+      "message": "Reload requested from client PID 160395 ('systemctl') (unit app-org.kde.konsole-63095.scope)...",
+      "label": "side_effect"
+    },
+    {
+      "id": "af7ddbb565778d1b",
+      "ts": "2026-11-26T08:04:19.947289Z",
+      "host": "ws-01",
+      "provider": "journald",
+      "source": "systemd",
+      "event_type": "unknown",
+      "priority": 6,
+      "unit": "user@1000.service",
+      "user": null,
+      "pid": 1743,
+      "process": "systemd",
+      "cmdline": "/usr/lib/systemd/systemd --user",
+      "src_ip": null,
+      "src_port": null,
+      "message": "Reloading...",
+      "label": "side_effect"
+    },
+    {
+      "id": "9e8ea56a91678c83",
+      "ts": "2026-11-26T08:04:20.988443Z",
+      "host": "ws-01",
+      "provider": "journald",
+      "source": "systemd",
+      "event_type": "unknown",
+      "priority": 6,
+      "unit": "user@1000.service",
+      "user": null,
+      "pid": 1743,
+      "process": "systemd",
+      "cmdline": "/usr/lib/systemd/systemd --user",
+      "src_ip": null,
+      "src_port": null,
+      "message": "Reloading finished in 1039 ms.",
+      "label": "side_effect"
+    }
+  ],
+  "truth": [
+    {
+      "id": "97bce93ab6ac",
+      "marker": "",
+      "technique": "T1548.003",
+      "title": "Sudo privilege enumeration (`sudo -n -l`)",
+      "status": "ran",
+      "reason": "sudo: a password is required",
+      "started": "2026-11-26T08:04:14.096577Z",
+      "ended": "2026-11-26T08:04:14.229387Z",
+      "provider": "journald",
+      "visible_expected": true,
+      "attempts": 1,
+      "observed": 0,
+      "event_ids": []
+    },
+    {
+      "id": "backup-sync.timer",
+      "marker": "backup-sync.timer",
+      "technique": "T1053.006",
+      "title": "User timer: transient (`systemd-run`) or a unit pair on disk",
+      "status": "ran",
+      "reason": "",
+      "started": "2026-11-26T08:04:14.229529Z",
+      "ended": "2026-11-26T08:04:14.324954Z",
+      "provider": "journald",
+      "visible_expected": true,
+      "variant": "transient",
+      "expected_rules": [
+        "transient-unit-started"
+      ],
+      "note": "transient timer; reset with systemctl --user reset-failed",
+      "observed": 2,
+      "event_ids": [
+        "f0d941efc20ef6bb",
+        "abc7b9ec5db9d59b"
+      ]
+    },
+    {
+      "id": "note-sync.timer",
+      "marker": "note-sync.timer",
+      "technique": "T1053.006",
+      "title": "User timer: transient (`systemd-run`) or a unit pair on disk",
+      "status": "ran",
+      "reason": "",
+      "started": "2026-11-26T08:04:14.325088Z",
+      "ended": "2026-11-26T08:04:21.081784Z",
+      "provider": "journald",
+      "visible_expected": true,
+      "variant": "unit-file",
+      "expected_rules": [
+        "timer-unit-introduced"
+      ],
+      "note": "timer unit pair removed; daemon reloaded",
+      "observed": 1,
+      "event_ids": [
+        "4ede820d0c81f9e2"
+      ]
+    },
+    {
+      "id": "da7fe4a07f99",
+      "marker": "",
+      "technique": "T1105",
+      "title": "Loopback ingress transfer (fetch from a local mock server)",
+      "status": "ran",
+      "reason": "",
+      "started": "2026-11-26T08:04:21.081966Z",
+      "ended": "2026-11-26T08:04:21.218161Z",
+      "provider": "journald",
+      "visible_expected": false,
+      "note": "loopback only; server closed",
+      "bytes_moved": 14,
+      "observed": 0,
+      "event_ids": []
+    },
+    {
+      "id": "1e851374eeb1",
+      "marker": "",
+      "technique": "T1046",
+      "title": "Loopback service discovery (TCP connect sweep)",
+      "status": "ran",
+      "reason": "",
+      "started": "2026-11-26T08:04:21.218356Z",
+      "ended": "2026-11-26T08:04:21.224517Z",
+      "provider": "journald",
+      "visible_expected": false,
+      "note": "loopback only",
+      "attempted": 20,
+      "open_ports": [],
+      "observed": 0,
+      "event_ids": []
+    }
+  ],
+  "side_effect_ids": [
+    "364199d7f368231e",
+    "ca81dbb08deae29a",
+    "5cf5cf6065c8efae",
+    "0fc76881b9e0ae2d",
+    "af7ddbb565778d1b",
+    "9e8ea56a91678c83"
+  ],
+  "excluded": {
+    "outside_session": 290,
+    "untied_injector": 0,
+    "not_allowlisted": 3
+  },
+  "teach": {
+    "title": "What happened on ws-01?",
+    "prompt": "Read the events, decide which technique was simulated, and say which rule should have caught it before opening the answer key.",
+    "hints": [
+      "Start from the unit, user and process fields; the message is free text.",
+      "A detection is only a catch if it lands after the injection started.",
+      "truth records list the attack evidence they own in `event_ids`; `side_effect_ids` are the injector's own reload lines, not the technique."
+    ],
+    "techniques": [
+      {
+        "technique": "T1548.003",
+        "name": "Sudo privilege enumeration",
+        "why": "`sudo -l` asks what you are allowed to do before you do it. On a workstation that is reconnaissance, not administration.",
+        "looks_like": [
+          "a sudo command line, or an auth failure"
+        ],
+        "false_positives": [
+          "an administrator checking their own privileges",
+          "a provisioning script that lists sudo rights"
+        ],
+        "rule_id": "sudo-enumeration",
+        "blind_spot": false
+      },
+      {
+        "technique": "T1053.006",
+        "name": "Transient systemd unit started",
+        "why": "A transient unit has no unit file, so systemd describes it as `Started [description] ...`. That bracket is the scheduler equivalent of running from memory, and it survives a different binary asking the manager to start one.",
+        "looks_like": [
+          "Started [systemd-run] /usr/sbin/true. (transient timer's service)",
+          "Started <name>.timer. (on-disk timer being armed)"
+        ],
+        "false_positives": [
+          "the same automation a user normally runs",
+          "a desktop app spawning ephemeral work"
+        ],
+        "rule_id": "transient-unit-started",
+        "blind_spot": false
+      },
+      {
+        "technique": "T1105",
+        "name": "Ingress tool transfer",
+        "why": "journald records service output, not process execution; the loopback fetch leaves no event to match.",
+        "looks_like": [
+          "nothing in journald; auditd execve would be the only trace"
+        ],
+        "false_positives": [],
+        "rule_id": null,
+        "blind_spot": true
+      },
+      {
+        "technique": "T1046",
+        "name": "Network service discovery",
+        "why": "a connect sweep leaves no journal event; only the firewall's view of rejected packets is visible, and that is T1595.002.",
+        "looks_like": [
+          "nothing in journald; firewall blocks are the closest signal"
+        ],
+        "false_positives": [],
+        "rule_id": null,
+        "blind_spot": true
+      },
+      {
+        "technique": "T1543.002",
+        "name": "User service persistence",
+        "why": "`systemctl --user enable` and `disable` write nothing, and the start line is `Starting <description>...` with the unit recorded as the manager scope. A rule would key on the attacker's own description or fire on every user service on the machine.",
+        "looks_like": [
+          "Starting <description>... with the unit recorded as the manager scope"
+        ],
+        "false_positives": [],
+        "rule_id": null,
+        "blind_spot": true
+      }
+    ]
+  },
+  "limits": [
+    "Sanitized: hostnames, usernames and home paths are replaced, and every IP address is mapped into 192.0.2.0/24. Timestamps are real.",
+    "Injector-created unit names and descriptions are aliases from a fixed list; the aliasing is deterministic per scenario, so two exports of the same session agree.",
+    "The answer key is in this file. It is a scenario, not a quiz you can take blind.",
+    "Only what the exporter's providers could see is here; a technique with no telemetry appears in truth with an empty event set.",
+    "Rule text in `teach` is quoted in English even in the Portuguese export."
+  ]
+}

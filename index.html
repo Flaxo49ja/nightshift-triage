@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>nightshift triage</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip-link" href="#main" data-i18n="skip">Skip to the exercise</a>
+
+<header class="site-header">
+  <h1 data-i18n="appTitle">nightshift triage</h1>
+  <button id="lang-toggle" type="button" aria-label="Mudar para português" lang="pt">PT</button>
+</header>
+
+<main id="main">
+  <p id="load-note" class="load-note" data-i18n="loading">Loading level…</p>
+  <div id="error" class="error" role="alert" hidden></div>
+
+  <section class="notice" aria-labelledby="notice-heading">
+    <h2 id="notice-heading" data-i18n="noticeHeading">Practice, not a blind test</h2>
+    <p data-i18n="disclosure">The answer key is inside the scenario file, so this is practice, not a blind test.</p>
+  </section>
+
+  <section id="briefing" aria-labelledby="briefing-title" hidden>
+    <p id="level" class="meta"></p>
+    <h2 id="briefing-title"></h2>
+    <p id="prompt"></p>
+    <button id="hints-toggle" type="button" aria-expanded="false" aria-controls="hints"></button>
+    <ul id="hints" class="hints" hidden></ul>
+  </section>
+
+  <section id="events-section" aria-labelledby="events-title" hidden>
+    <h2 id="events-title" data-i18n="eventsHeading">Events</h2>
+    <p data-i18n="eventsHelp">For each line choose Attack or Normal. A line you leave unmarked counts as missed if it was an attack.</p>
+    <ol id="events" class="events"></ol>
+    <button id="submit" type="button" class="primary" data-i18n="submit">Submit</button>
+  </section>
+
+  <section id="result" aria-labelledby="result-title" hidden>
+    <h2 id="result-title" data-i18n="resultHeading">Result</h2>
+    <label for="result-text" data-i18n="resultLabel">Your result, as plain text</label>
+    <textarea id="result-text" readonly rows="2"></textarea>
+    <div class="table-wrap">
+      <table>
+        <caption class="sr-only" data-i18n="tableCaption">Every event, your mark, and how it counted</caption>
+        <thead id="table-head"></thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="debrief" aria-labelledby="debrief-title" hidden>
+    <h2 id="debrief-title" data-i18n="debriefHeading">Debrief</h2>
+
+    <h3 data-i18n="techniquesHeading">Techniques</h3>
+    <div id="techniques" class="techniques"></div>
+
+    <h3 data-i18n="truthHeading">Truth records</h3>
+    <ul id="truth"></ul>
+
+    <h3 data-i18n="limitsHeading">What this scenario does not show</h3>
+    <ul id="limits"></ul>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p><span data-i18n="footerPractice">Practice range built on</span>
+    <a href="https://github.com/Flaxo49ja/nightshift">nightshift</a>.
+    <span data-i18n="footerSource">No storage, no tracking, no network calls beyond the scenario file.</span></p>
+</footer>
+
+<noscript>
+  <p class="error">This exercise needs JavaScript; it runs entirely in your browser.</p>
+</noscript>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

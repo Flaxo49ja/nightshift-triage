@@ -1,0 +1,468 @@
+import { LABELS, percent, score } from "./scoring.js";
+
+const UI = {
+  en: {
+    appTitle: "nightshift triage",
+    skip: "Skip to the exercise",
+    loading: "Loading level…",
+    loadFailed: "This level could not be loaded.",
+    errScenario: "The file is not a scenario object.",
+    errEvents: "The scenario has no events array.",
+    errTruth: "The scenario has no truth array.",
+    errTeach: "The scenario has no teaching block.",
+    errHints: "The teaching block has no hints array.",
+    errTechniques: "The teaching block has no techniques array.",
+    errLimits: "The scenario has no limits array.",
+    errEvent: "An event is missing a text field.",
+    errLabel: "An event has a label outside attack_evidence, side_effect and benign.",
+    errDuplicate: "Two events share an id, so marks could not be kept apart.",
+    errTruthRecord: "A truth record has no technique.",
+    errJson: "The scenario file is not valid JSON.",
+    errHttp: "The server did not return the scenario file.",
+    noticeHeading: "Practice, not a blind test",
+    disclosure: "The answer key is inside the scenario file, so this is practice, not a blind test.",
+    level: "Level",
+    hintsShow: "Show hints",
+    hintsHide: "Hide hints",
+    eventsHeading: "Events",
+    eventsHelp: "For each line choose Attack or Normal. A line you leave unmarked counts as missed if it was an attack.",
+    markEvent: "Mark event",
+    submit: "Submit",
+    resultHeading: "Result",
+    resultLabel: "Your result, as plain text",
+    tableCaption: "Every event, your mark, and how it counted",
+    colEvent: "Event",
+    colMark: "You marked",
+    colTruth: "Truth",
+    colCounted: "Counted",
+    attack: "Attack",
+    normal: "Normal",
+    unmarked: "Unmarked",
+    countedBoth: "counted (recall and precision)",
+    countedRecall: "counted (recall; missed)",
+    countedPrecision: "counted (precision; false positive)",
+    notCounted: "not counted",
+    neutral: "neutral — the injector's own reload",
+    debriefHeading: "Debrief",
+    techniquesHeading: "Techniques",
+    truthHeading: "Truth records",
+    limitsHeading: "What this scenario does not show",
+    why: "Why it works",
+    looksLike: "Looks like",
+    falsePositives: "Known false positives",
+    noneListed: "None listed",
+    rule: "Rule",
+    blindSpot: "Blind spot — no rule can see this",
+    logNeedDefault: "You would need journald lines for systemd unit starts and timer runs, with the unit name and timestamp kept intact.",
+    logNeedBlind: "You would need process-level telemetry that records the executable and its arguments; a unit-start line alone cannot show what wrote the drop-in.",
+    recall: "recall",
+    precision: "precision",
+    noMarks: "no attack marks",
+    noAttacks: "no attacks in level",
+    langLabel: "Mudar para português",
+    footerPractice: "Practice range built on",
+    footerSource: "No storage, no tracking, no network calls beyond the scenario file.",
+  },
+  pt: {
+    appTitle: "nightshift triage",
+    skip: "Ir para o exercício",
+    loading: "A carregar o nível…",
+    loadFailed: "Não foi possível carregar este nível.",
+    errScenario: "O ficheiro não é um objeto de cenário.",
+    errEvents: "O cenário não tem um array de eventos.",
+    errTruth: "O cenário não tem um array de verdade.",
+    errTeach: "O cenário não tem um bloco de ensino.",
+    errHints: "O bloco de ensino não tem um array de dicas.",
+    errTechniques: "O bloco de ensino não tem um array de técnicas.",
+    errLimits: "O cenário não tem um array de limites.",
+    errEvent: "Um evento não tem um campo de texto.",
+    errLabel: "Um evento tem um rótulo fora de attack_evidence, side_effect e benign.",
+    errDuplicate: "Dois eventos partilham um id, pelo que as marcações não podem ser separadas.",
+    errTruthRecord: "Um registo de verdade não tem técnica.",
+    errJson: "O ficheiro do cenário não é JSON válido.",
+    errHttp: "O servidor não devolveu o ficheiro do cenário.",
+    noticeHeading: "Prática, não um teste cego",
+    disclosure: "A chave de respostas está dentro do ficheiro do cenário, por isso isto é prática, não um teste cego.",
+    level: "Nível",
+    hintsShow: "Mostrar dicas",
+    hintsHide: "Esconder dicas",
+    eventsHeading: "Eventos",
+    eventsHelp: "Para cada linha escolha Ataque ou Normal. Uma linha por marcar conta como falhada se for um ataque.",
+    markEvent: "Marcar evento",
+    submit: "Submeter",
+    resultHeading: "Resultado",
+    resultLabel: "O seu resultado, em texto simples",
+    tableCaption: "Todos os eventos, a sua marcação e como contaram",
+    colEvent: "Evento",
+    colMark: "Marcou",
+    colTruth: "Verdade",
+    colCounted: "Contou",
+    attack: "Ataque",
+    normal: "Normal",
+    unmarked: "Por marcar",
+    countedBoth: "contou (recall e precision)",
+    countedRecall: "contou (recall; falhado)",
+    countedPrecision: "contou (precision; falso positivo)",
+    notCounted: "não contou",
+    neutral: "neutro — recarregamento do próprio injetor",
+    debriefHeading: "Análise",
+    techniquesHeading: "Técnicas",
+    truthHeading: "Registos de verdade",
+    limitsHeading: "O que este cenário não mostra",
+    why: "Porque funciona",
+    looksLike: "Parece-se com",
+    falsePositives: "Falsos positivos conhecidos",
+    noneListed: "Nenhum listado",
+    rule: "Regra",
+    blindSpot: "Ponto cego — nenhuma regra consegue ver isto",
+    logNeedDefault: "Precisaria de linhas do journald para inícios de unidades systemd e execuções de timers, com o nome da unidade e o timestamp intactos.",
+    logNeedBlind: "Precisaria de telemetria ao nível do processo, que registe o executável e os argumentos; uma linha de início de unidade não mostra quem escreveu o drop-in.",
+    recall: "recall",
+    precision: "precision",
+    noMarks: "sem marcações de ataque",
+    noAttacks: "sem ataques no nível",
+    langLabel: "Switch to English",
+    footerPractice: "Campo de prática construído sobre",
+    footerSource: "Sem armazenamento, sem rastreio, sem chamadas de rede além do ficheiro do cenário.",
+  },
+};
+
+const state = {
+  lang: "en",
+  level: 1,
+  scenario: null,
+  marks: {},
+  result: null,
+  hintsOpen: false,
+};
+
+const $ = (id) => document.getElementById(id);
+
+function t(key) {
+  return UI[state.lang][key] ?? UI.en[key] ?? key;
+}
+
+function fail(code) {
+  throw new Error(code);
+}
+
+function validate(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) fail("errScenario");
+  if (!Array.isArray(data.events)) fail("errEvents");
+  if (!Array.isArray(data.truth)) fail("errTruth");
+  if (!data.teach || typeof data.teach !== "object") fail("errTeach");
+  if (typeof data.teach.title !== "string" || typeof data.teach.prompt !== "string") fail("errTeach");
+  if (!Array.isArray(data.teach.hints)) fail("errHints");
+  if (!Array.isArray(data.teach.techniques)) fail("errTechniques");
+  if (!Array.isArray(data.limits)) fail("errLimits");
+
+  const ids = new Set();
+  for (const event of data.events) {
+    if (!event || typeof event !== "object") fail("errEvent");
+    for (const key of ["id", "ts", "source", "message"]) {
+      if (typeof event[key] !== "string") fail("errEvent");
+    }
+    if (!LABELS.includes(event.label)) fail("errLabel");
+    if (ids.has(event.id)) fail("errDuplicate");
+    ids.add(event.id);
+  }
+  for (const record of data.truth) {
+    if (!record || typeof record !== "object" || typeof record.technique !== "string") {
+      fail("errTruthRecord");
+    }
+  }
+  return data;
+}
+
+function applyStatic() {
+  state.lang = state.lang === "pt" ? "pt" : "en";
+  document.documentElement.lang = state.lang === "pt" ? "pt" : "en";
+  const toggle = $("lang-toggle");
+  toggle.textContent = state.lang === "en" ? "PT" : "EN";
+  toggle.setAttribute("aria-label", t("langLabel"));
+  toggle.setAttribute("lang", state.lang === "en" ? "pt" : "en");
+  for (const node of document.querySelectorAll("[data-i18n]")) {
+    node.textContent = t(node.dataset.i18n);
+  }
+  $("load-note").textContent = t("loading");
+  updateHintsButton();
+}
+
+function showError(message, detail) {
+  const box = $("error");
+  box.replaceChildren();
+  const title = document.createElement("p");
+  title.className = "error-title";
+  title.textContent = t("loadFailed");
+  const body = document.createElement("p");
+  body.textContent = detail;
+  box.append(title, body);
+  box.hidden = false;
+  $("load-note").hidden = true;
+  $("briefing").hidden = true;
+  $("events-section").hidden = true;
+}
+
+function shortTime(ts) {
+  return ts.length >= 19 ? ts.slice(11, 19) : ts;
+}
+
+function textNode(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function renderBriefing() {
+  const { scenario } = state;
+  $("level").textContent = `${t("level")} ${state.level}`;
+  $("briefing-title").textContent = scenario.teach.title;
+  $("prompt").textContent = scenario.teach.prompt;
+
+  const hints = $("hints");
+  hints.replaceChildren();
+  for (const hint of scenario.teach.hints) {
+    hints.append(textNode("li", "", typeof hint === "string" ? hint : String(hint)));
+  }
+  hints.hidden = !state.hintsOpen;
+  updateHintsButton();
+  $("briefing").hidden = false;
+}
+
+function updateHintsButton() {
+  const button = $("hints-toggle");
+  if (!button) return;
+  button.textContent = state.hintsOpen ? t("hintsHide") : t("hintsShow");
+  button.setAttribute("aria-expanded", String(state.hintsOpen));
+}
+
+function markInput(event, value, labelText) {
+  const label = document.createElement("label");
+  label.className = "mark-choice";
+  const input = document.createElement("input");
+  input.type = "radio";
+  input.name = `mark-${event.id}`;
+  input.value = value;
+  input.checked = state.marks[event.id] === (value === "attack");
+  input.addEventListener("change", () => {
+    state.marks[event.id] = value === "attack";
+  });
+  label.append(input, document.createTextNode(` ${labelText}`));
+  return label;
+}
+
+function renderEvents() {
+  const list = $("events");
+  list.replaceChildren();
+  state.scenario.events.forEach((event, index) => {
+    const item = document.createElement("li");
+    item.className = "event";
+
+    const meta = textNode("p", "event-meta");
+    const time = textNode("time", "event-time", shortTime(event.ts));
+    time.dateTime = event.ts;
+    meta.append(time, document.createTextNode(` · ${event.source}`));
+    if (event.unit) meta.append(document.createTextNode(` · ${event.unit}`));
+
+    const message = textNode("p", "event-message", event.message);
+
+    const fieldset = document.createElement("fieldset");
+    fieldset.className = "marks";
+    const legend = textNode("legend", "sr-only", `${t("markEvent")} ${index + 1}`);
+    fieldset.append(legend, markInput(event, "attack", t("attack")),
+                    markInput(event, "normal", t("normal")));
+
+    item.append(meta, message, fieldset);
+    list.append(item);
+  });
+  $("events-section").hidden = false;
+}
+
+function countedText(row) {
+  if (row.truth === "side_effect") return t("neutral");
+  if (row.countsToward.length === 2) return t("countedBoth");
+  if (row.countsToward.includes("recall")) return t("countedRecall");
+  if (row.countsToward.includes("precision")) return t("countedPrecision");
+  return t("notCounted");
+}
+
+function resultText() {
+  const result = state.result;
+  const recall = percent(result.recall) ?? t("noAttacks");
+  const precision = percent(result.precision) ?? t("noMarks");
+  return `${t("level")} ${state.level}: ${t("recall")} ${recall}, ${t("precision")} ${precision}`;
+}
+
+function renderResult() {
+  $("result-text").value = resultText();
+
+  const head = $("table-head");
+  head.replaceChildren();
+  const headRow = document.createElement("tr");
+  for (const key of ["colEvent", "colMark", "colTruth", "colCounted"]) {
+    headRow.append(textNode("th", "", t(key)));
+  }
+  head.append(headRow);
+
+  const body = $("table-body");
+  body.replaceChildren();
+  state.scenario.events.forEach((event, index) => {
+    const row = state.result.rows[index];
+    const tr = document.createElement("tr");
+    const eventCell = textNode("td", "cell-event");
+    eventCell.append(textNode("span", "cell-time", shortTime(event.ts)),
+                     document.createTextNode(" "),
+                     textNode("span", "", event.message));
+    tr.append(eventCell, textNode("td", "", t(row.marked)),
+              textNode("td", "", row.truth), textNode("td", "", countedText(row)));
+    body.append(tr);
+  });
+  $("result").hidden = false;
+}
+
+function linkListItem(parts) {
+  const item = document.createElement("li");
+  parts.forEach((part, index) => {
+    if (index) item.append(document.createTextNode(" · "));
+    item.append(document.createTextNode(part));
+  });
+  return item;
+}
+
+function techniqueCard(technique) {
+  const card = document.createElement("article");
+  card.className = "card";
+
+  const heading = textNode("h4", "", technique.name ?? technique.technique);
+  const tag = textNode("span", "tag", technique.technique);
+  heading.append(document.createTextNode(" "), tag);
+  card.append(heading);
+
+  const why = textNode("p");
+  why.append(textNode("strong", "", `${t("why")}: `), document.createTextNode(technique.why ?? ""));
+  card.append(why);
+
+  card.append(textNode("h5", "", t("looksLike")));
+  const looks = document.createElement("ul");
+  for (const line of technique.looks_like ?? []) looks.append(textNode("li", "", line));
+  card.append(looks);
+
+  card.append(textNode("h5", "", t("falsePositives")));
+  const falsePositives = technique.false_positives ?? [];
+  if (falsePositives.length) {
+    const list = document.createElement("ul");
+    for (const line of falsePositives) list.append(textNode("li", "", line));
+    card.append(list);
+  } else {
+    card.append(textNode("p", "", t("noneListed")));
+  }
+
+  const rule = textNode("p", "rule-line");
+  if (technique.rule_id) {
+    rule.append(textNode("strong", "", `${t("rule")}: `), document.createTextNode(technique.rule_id));
+  } else {
+    rule.textContent = t("blindSpot");
+  }
+  card.append(rule);
+
+  card.append(textNode("p", "log-need",
+                       `${t("logNeedDefault")} ${technique.blind_spot ? t("logNeedBlind") : ""}`.trim()));
+  return card;
+}
+
+function renderDebrief() {
+  const { scenario } = state;
+  const techniques = $("techniques");
+  techniques.replaceChildren();
+  for (const technique of scenario.teach.techniques) {
+    techniques.append(techniqueCard(technique));
+  }
+
+  const truth = $("truth");
+  truth.replaceChildren();
+  for (const record of scenario.truth) {
+    const parts = [record.technique];
+    if (record.variant) parts.push(record.variant);
+    truth.append(linkListItem(parts));
+  }
+
+  const limits = $("limits");
+  limits.replaceChildren();
+  for (const limit of scenario.limits) {
+    limits.append(textNode("li", "", typeof limit === "string" ? limit : String(limit)));
+  }
+  $("debrief").hidden = false;
+}
+
+function submit() {
+  if (!state.scenario) return;
+  state.result = score(state.scenario.events, state.marks);
+  renderResult();
+  renderDebrief();
+  const heading = $("result-title");
+  heading.setAttribute("tabindex", "-1");
+  heading.focus();
+}
+
+async function load() {
+  applyStatic();
+  const params = new URLSearchParams(window.location.search);
+  const requested = Number(params.get("level"));
+  if (Number.isInteger(requested) && requested > 0) state.level = requested;
+
+  try {
+    let response;
+    try {
+      response = await fetch(`scenarios/level-${state.level}.json`);
+    } catch (error) {
+      showError(error, t("errHttp"));
+      return;
+    }
+    if (!response.ok) {
+      showError(null, `${t("errHttp")} (${response.status})`);
+      return;
+    }
+    let data;
+    try {
+      data = await response.json();
+    } catch (error) {
+      showError(error, t("errJson"));
+      return;
+    }
+    state.scenario = validate(data);
+    state.lang = state.scenario.lang === "pt" ? "pt" : "en";
+    applyStatic();
+    $("load-note").hidden = true;
+    $("error").hidden = true;
+    document.title = `${state.scenario.teach.title} — ${t("appTitle")}`;
+    renderBriefing();
+    renderEvents();
+    $("briefing").scrollIntoView({ block: "start" });
+  } catch (error) {
+    showError(error, t(error && error.message in UI[state.lang] ? error.message : "errScenario"));
+  }
+}
+
+$("lang-toggle").addEventListener("click", () => {
+  state.lang = state.lang === "en" ? "pt" : "en";
+  applyStatic();
+  if (!state.scenario) return;
+  document.title = `${state.scenario.teach.title} — ${t("appTitle")}`;
+  renderBriefing();
+  renderEvents();
+  if (state.result) {
+    renderResult();
+    renderDebrief();
+  }
+});
+
+$("hints-toggle").addEventListener("click", () => {
+  state.hintsOpen = !state.hintsOpen;
+  $("hints").hidden = !state.hintsOpen;
+  updateHintsButton();
+});
+
+$("submit").addEventListener("click", submit);
+
+load();

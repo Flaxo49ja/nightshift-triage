@@ -1,0 +1,96 @@
+# nightshift triage
+
+A small practice range for reading a systemd journal. One scenario is loaded,
+its events are shown in time order, and you mark each line **Attack** or
+**Normal**. Submit and you get recall, precision, a per-event table, and a
+debrief explaining the technique the injector simulated.
+
+It is plain HTML, CSS and JavaScript: no framework, no build step, no
+dependencies, no external requests. It runs from GitHub Pages or any static
+server.
+
+**Practice, not a blind test.** The scenario file contains the answer key
+(`truth` and event labels), so nobody can be scored fairly with this page. It is
+for learning the shape of a detection, not for measuring an analyst.
+
+## Run it
+
+```sh
+python3 -m http.server
+```
+
+Open <http://localhost:8000/>. Use `?level=2` to load
+`scenarios/level-2.json`.
+
+The page also works on GitHub Pages, where `index.html` is served from the repo
+root. Nothing is stored or sent: no cookies, no `localStorage`, no analytics,
+and the only network request is the same-origin scenario file.
+
+## Scoring
+
+- **Attack evidence** is the answer key. Recall is the share of
+  `attack_evidence` events you marked Attack.
+- **Precision** is correct Attack marks divided by all Attack marks. A benign
+  line marked Attack is a false positive.
+- **Side effects** are neutral: an injector's own `systemctl daemon-reload`
+  lines never count for or against you, but they are named in the debrief.
+- An unmarked line counts as missed, not as a false positive.
+- With no Attack marks, precision is displayed as "no attack marks" rather
+  than as 0%.
+
+## Add a level
+
+Levels are `scenarios/level-N.json`, loaded by number. Export one from
+[nightshift](https://github.com/Flaxo49ja/nightshift):
+
+```sh
+nightshift export-scenario --state-dir ~/.local/share/nightshift \
+                           --out scenarios/level-2.json --lang en
+```
+
+See nightshift's [scenario format](https://github.com/Flaxo49ja/nightshift/blob/main/docs/scenario-format.md)
+for the fields this page reads. A level must keep the three event labels
+(`attack_evidence`, `side_effect`, `benign`), an `events` array, a `truth`
+array, and the `teach` block; the page refuses to render a file that does not.
+
+The scenario's `lang` (`en` or `pt`) picks the initial UI language; the toggle
+changes UI strings only. Scenario text is shown exactly as exported.
+
+## Tests
+
+```sh
+node --test
+```
+
+Requires Node 22 or newer (the tests import the browser's ES module directly,
+with no `package.json` or dependencies). The suite covers all-correct, nothing
+marked, everything marked, neutral side effects, an empty attack set, and
+checks that `app.js` never assigns scenario text as HTML and that the page
+keeps its Content-Security-Policy.
+
+Log lines are untrusted. The page builds every node with `textContent`; a
+manual check is to serve a scenario whose event `message` contains
+`<script>alert(1)</script>` and `<img src=x onerror=alert(1)>`, then confirm the
+text appears literally and nothing executes. The source test above fails if an
+`innerHTML`-style assignment is introduced.
+
+## What it cannot teach
+
+- It is not a blind test: the answer key ships with the scenario.
+- One sanitized host slice, not a fleet, and journald view only.
+- No real attacker traffic, no timing pressure, no noise beyond the exported
+  background.
+- It does not run nightshift's detection rules or measure detection latency;
+  it only exercises your reading of the lines.
+- The three labels are coarse. A real triage decision has more context than
+  this page shows.
+
+## AI use
+
+I used AI coding agents (Codebuff) to implement this page and its tests; I
+reviewed the scoring rules, scenario format and security choices, and the test
+suite is kept as the record.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
