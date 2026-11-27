@@ -109,13 +109,15 @@ export const NOTE_WORDS = {
     reason: ["because", "since", "indicates", "suggests", "consistent", "suspicious",
              "likely", "evidence", "appears", "looks like", "explains"],
     next: ["escalate", "isolate", "contain", "investigate", "collect", "review",
-           "disable", "notify", "check", "verify", "monitor", "block", "remove"],
+           "disable", "notify", "check", "verify", "monitor", "block", "remove",
+           "close"],
   },
   pt: {
     reason: ["porque", "uma vez que", "indica", "sugere", "consistente", "suspeito",
              "provavelmente", "evidência", "parece", "explica"],
     next: ["escalar", "isolar", "conter", "investigar", "recolher", "rever",
-           "desativar", "notificar", "verificar", "monitorizar", "bloquear", "remover"],
+           "desativar", "notificar", "verificar", "monitorizar", "bloquear", "remover",
+           "fechar"],
   },
 };
 

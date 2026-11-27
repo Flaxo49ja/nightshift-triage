@@ -29,6 +29,11 @@ python3 -m http.server
 Open <http://localhost:8000/>. Use `?level=2` to load
 `scenarios/level-2.json`.
 
+Level 1 is a 20-event night generated from a recorded session with the quiet
+collection as `--noise`. Level 2 is a blind-spot night: every event is benign,
+there is no answer key, and the correct answer is **Nothing visible** (close as
+benign).
+
 The page also works on GitHub Pages, where `index.html` is served from the repo
 root. Nothing is stored or sent: no cookies, no `localStorage`, no analytics,
 and the only network requests are the same-origin scenario and story files.
