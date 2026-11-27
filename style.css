@@ -138,6 +138,51 @@ textarea:focus-visible,
   margin: 0 0 0.5rem;
 }
 
+.story-briefing {
+  margin: 1rem 0 1.25rem;
+  padding: 0.9rem 1rem;
+  background: var(--panel);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.story-title {
+  margin: 0 0 0.6rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.story-quote {
+  margin: 0;
+}
+
+.story-line {
+  margin: 0 0 0.5rem;
+}
+
+.story-speaker {
+  margin-top: 0.4rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.story-sysadmin {
+  margin: 0.8rem 0 0;
+  padding-top: 0.8rem;
+  border-top: 1px dashed var(--line);
+}
+
+.story-outcome {
+  margin: 0 0 1.5rem;
+  padding: 0.9rem 1rem;
+  background: var(--panel);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
 .error {
   background: var(--error-bg);
   color: var(--error-fg);

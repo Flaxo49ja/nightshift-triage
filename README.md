@@ -9,6 +9,11 @@ It is plain HTML, CSS and JavaScript: no framework, no build step, no
 dependencies, no external requests. It runs from GitHub Pages or any static
 server.
 
+A short fictional story chapter frames the exercise: a night supervisor's
+handover before the events and one outcome line after scoring. It is in
+`story/chapter-1.json`, has English and Portuguese text, and adds no sprites,
+maps or XP.
+
 **Practice, not a blind test.** The scenario file contains the answer key
 (`truth` and event labels), so nobody can be scored fairly with this page. It is
 for learning the shape of a detection, not for measuring an analyst.
@@ -24,7 +29,7 @@ Open <http://localhost:8000/>. Use `?level=2` to load
 
 The page also works on GitHub Pages, where `index.html` is served from the repo
 root. Nothing is stored or sent: no cookies, no `localStorage`, no analytics,
-and the only network request is the same-origin scenario file.
+and the only network requests are the same-origin scenario and story files.
 
 ## Scoring
 
@@ -66,7 +71,8 @@ Requires Node 22 or newer (the tests import the browser's ES module directly,
 with no `package.json` or dependencies). The suite covers all-correct, nothing
 marked, everything marked, neutral side effects, an empty attack set, and
 checks that `app.js` never assigns scenario text as HTML and that the page
-keeps its Content-Security-Policy.
+keeps its Content-Security-Policy. Story tests check both locale shapes and the
+three outcome selections.
 
 Log lines are untrusted. The page builds every node with `textContent`; a
 manual check is to serve a scenario whose event `message` contains

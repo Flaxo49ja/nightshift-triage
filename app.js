@@ -1,5 +1,6 @@
 import { LABELS, percent, score } from "./scoring.js";
 import { playResultEffects, refreshEffectText } from "./effects.js";
+import { validateStory, storyOutcome } from "./story.js";
 
 const UI = {
   en: {
@@ -20,6 +21,15 @@ const UI = {
     errTruthRecord: "A truth record has no technique.",
     errJson: "The scenario file is not valid JSON.",
     errHttp: "The server did not return the scenario file.",
+    errStory: "The story chapter is not a story object.",
+    errStoryFields: "The story chapter is missing its company or characters.",
+    errStoryLocale: "The story chapter is missing an English or Portuguese version.",
+    errStoryBriefing: "A story briefing must have three or four lines.",
+    errStoryOutcome: "The story chapter is missing an outcome line.",
+    errStoryHttp: "The server did not return the story chapter.",
+    errStoryJson: "The story chapter is not valid JSON.",
+    storySupervisor: "Night supervisor",
+    storySysadmin: "Sysadmin",
     noticeHeading: "Practice, not a blind test",
     disclosure: "The answer key is inside the scenario file, so this is practice, not a blind test.",
     level: "Level",
@@ -69,7 +79,7 @@ const UI = {
     fxNone: "No scored rows to animate.",
     langLabel: "Mudar para português",
     footerPractice: "Practice range built on",
-    footerSource: "No storage, no tracking, no network calls beyond the scenario file.",
+    footerSource: "No storage, no tracking, no network calls beyond the scenario and story files.",
   },
   pt: {
     appTitle: "nightshift triage",
@@ -89,6 +99,15 @@ const UI = {
     errTruthRecord: "Um registo de verdade não tem técnica.",
     errJson: "O ficheiro do cenário não é JSON válido.",
     errHttp: "O servidor não devolveu o ficheiro do cenário.",
+    errStory: "O capítulo da história não é um objeto de história.",
+    errStoryFields: "O capítulo da história não tem empresa ou personagens.",
+    errStoryLocale: "O capítulo da história não tem versão em inglês ou português.",
+    errStoryBriefing: "Uma apresentação da história tem de ter três ou quatro linhas.",
+    errStoryOutcome: "O capítulo da história não tem linha de desfecho.",
+    errStoryHttp: "O servidor não devolveu o capítulo da história.",
+    errStoryJson: "O capítulo da história não é JSON válido.",
+    storySupervisor: "Supervisora noturna",
+    storySysadmin: "Administrador de sistemas",
     noticeHeading: "Prática, não um teste cego",
     disclosure: "A chave de respostas está dentro do ficheiro do cenário, por isso isto é prática, não um teste cego.",
     level: "Nível",
@@ -138,7 +157,7 @@ const UI = {
     fxNone: "Nenhuma linha pontuada para animar.",
     langLabel: "Switch to English",
     footerPractice: "Campo de prática construído sobre",
-    footerSource: "Sem armazenamento, sem rastreio, sem chamadas de rede além do ficheiro do cenário.",
+    footerSource: "Sem armazenamento, sem rastreio, sem chamadas de rede além dos ficheiros do cenário e da história.",
   },
 };
 
@@ -146,6 +165,7 @@ const state = {
   lang: "en",
   level: 1,
   scenario: null,
+  story: null,
   marks: {},
   result: null,
   hintsOpen: false,
@@ -243,6 +263,47 @@ function renderBriefing() {
   hints.hidden = !state.hintsOpen;
   updateHintsButton();
   $("briefing").hidden = false;
+}
+
+function storyLocale() {
+  return state.story[state.lang] ?? state.story.en;
+}
+
+function renderStoryBriefing() {
+  const box = $("story-briefing");
+  if (!state.story) {
+    box.hidden = true;
+    return;
+  }
+  const locale = storyLocale();
+  box.replaceChildren();
+  box.append(textNode("h3", "story-title", locale.title));
+
+  const quote = document.createElement("blockquote");
+  quote.className = "story-quote";
+  const lines = document.createElement("div");
+  for (const line of locale.briefing) lines.append(textNode("p", "story-line", line));
+  quote.append(lines, textNode("footer", "story-speaker",
+                `${state.story.supervisor} · ${t("storySupervisor")}`));
+  box.append(quote);
+
+  const sysadmin = textNode("p", "story-sysadmin");
+  sysadmin.append(textNode("strong", "", `${state.story.sysadmin} (${t("storySysadmin")}): `),
+                  document.createTextNode(locale.sysadmin));
+  box.append(sysadmin);
+  box.hidden = false;
+}
+
+function renderStoryOutcome() {
+  const line = $("story-outcome");
+  if (!state.story || !state.result) {
+    line.textContent = "";
+    line.hidden = true;
+    return;
+  }
+  const locale = storyLocale();
+  line.textContent = `${state.story.supervisor}: ${locale.outcomes[storyOutcome(state.result)]}`;
+  line.hidden = false;
 }
 
 function updateHintsButton() {
@@ -415,6 +476,7 @@ function submit() {
   state.result = score(state.scenario.events, state.marks);
   renderResult();
   renderDebrief();
+  renderStoryOutcome();
   playResultEffects(state.result, t);
   const heading = $("result-title");
   heading.setAttribute("tabindex", "-1");
@@ -447,12 +509,39 @@ async function load() {
       return;
     }
     state.scenario = validate(data);
+
+    let storyResponse;
+    try {
+      storyResponse = await fetch("story/chapter-1.json");
+    } catch (error) {
+      showError(error, t("errStoryHttp"));
+      return;
+    }
+    if (!storyResponse.ok) {
+      showError(null, `${t("errStoryHttp")} (${storyResponse.status})`);
+      return;
+    }
+    let storyData;
+    try {
+      storyData = await storyResponse.json();
+    } catch (error) {
+      showError(error, t("errStoryJson"));
+      return;
+    }
+    try {
+      state.story = validateStory(storyData);
+    } catch (error) {
+      showError(error, t(error.message));
+      return;
+    }
+
     state.lang = state.scenario.lang === "pt" ? "pt" : "en";
     applyStatic();
     $("load-note").hidden = true;
     $("error").hidden = true;
     document.title = `${state.scenario.teach.title} — ${t("appTitle")}`;
     renderBriefing();
+    renderStoryBriefing();
     renderEvents();
     $("briefing").scrollIntoView({ block: "start" });
   } catch (error) {
@@ -466,10 +555,12 @@ $("lang-toggle").addEventListener("click", () => {
   if (!state.scenario) return;
   document.title = `${state.scenario.teach.title} — ${t("appTitle")}`;
   renderBriefing();
+  renderStoryBriefing();
   renderEvents();
   if (state.result) {
     renderResult();
     renderDebrief();
+    renderStoryOutcome();
     refreshEffectText(state.result, t);
   }
 });

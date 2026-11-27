@@ -1,0 +1,37 @@
+{
+  "id": "chapter-1",
+  "chapter": 1,
+  "company": "Tallow Lane Cold Storage",
+  "supervisor": "Mara Voss",
+  "sysadmin": "Ivo Petrov",
+  "en": {
+    "title": "Chapter 1 — The 08:04 reload",
+    "briefing": [
+      "I am writing this handover because the 08:04 burst on ws-01 still does not sit right with me.",
+      "The office was quiet, the backup job had already run, and then the user manager reloaded twice in a few seconds.",
+      "Ivo says the timers look ordinary. I want a second pair of eyes before I sign the incident off.",
+      "Mark what you believe is hostile. If you are wrong, I would rather hear it from you now."
+    ],
+    "sysadmin": "I pulled the journal slice for you. Unit names are aliases, but the timestamps are real.",
+    "outcomes": {
+      "allCorrect": "Good. You caught every trace we can prove and left the ordinary timer alone. I will attach your notes to the incident.",
+      "missedAttack": "Something got past you. The reload lines are noise, but at least one real trace is still in that list. Walk it again before I close this.",
+      "falsePositive": "You found the real traces, but you also flagged ordinary work. On a busy night, that is how an alert queue gets ignored."
+    }
+  },
+  "pt": {
+    "title": "Capítulo 1 — O reload das 08:04",
+    "briefing": [
+      "Escrevo esta passagem de turno porque a rajada das 08:04 na ws-01 ainda não me deixa descansada.",
+      "O escritório estava calmo, a tarefa de backup já tinha corrido, e de repente o gestor de utilizador recarregou duas vezes em poucos segundos.",
+      "O Ivo diz que os temporizadores parecem normais. Quero um segundo par de olhos antes de fechar o incidente.",
+      "Marque o que acha hostil. Se estiver errado, prefiro ouvi-lo agora do que mais tarde."
+    ],
+    "sysadmin": "Puxei a fatia do journal para ti. Os nomes das unidades são aliases, mas os timestamps são reais.",
+    "outcomes": {
+      "allCorrect": "Bom. Apanhaste todos os vestígios que conseguimos provar e deixaste o temporizador normal em paz. Vou juntar as tuas notas ao incidente.",
+      "missedAttack": "Alguma coisa passou. As linhas de reload são ruído, mas ainda há pelo menos um vestígio real nessa lista. Volta a percorrê-la antes de eu fechar isto.",
+      "falsePositive": "Encontraste os vestígios reais, mas também marcaste trabalho normal. Numa noite movimentada, é assim que uma fila de alertas deixa de ser lida."
+    }
+  }
+}
