@@ -231,6 +231,27 @@ button.primary {
   padding: 0.75rem 1rem 0.75rem 2rem;
 }
 
+.fx-canvas {
+  display: block;
+  width: min(100%, 240px);
+  height: auto;
+  margin: 0.75rem auto;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.fx-canvas[hidden] {
+  display: none;
+}
+
+.fx-static {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.65rem 0.9rem;
+  margin: 0.75rem 0 0;
+}
+
 #result-text {
   width: 100%;
   font: inherit;

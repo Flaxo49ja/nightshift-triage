@@ -91,6 +91,19 @@ I used AI coding agents (Codebuff) to implement this page and its tests; I
 reviewed the scoring rules, scenario format and security choices, and the test
 suite is kept as the record.
 
+## Credits
+
+- Canvas feedback is drawn with a trimmed copy of
+  [pixelfx](https://github.com/patch-gg/pixelfx), MIT licensed. The copied core
+  and four effects, plus the upstream licence and full attribution, are in
+  [`vendor/pixelfx`](vendor/pixelfx/NOTICE.md).
+- pixelfx credits Hugo Duprez for the poof and confetti effects and the
+  simulation code adapted from Sprite Fusion, and Hollow Crown for the actor
+  rig and hit-stop behaviour. Those credits are repeated in the vendored file
+  headers and in the notice.
+- The crescent-moon favicon is original SVG drawn for this page.
+- The Patch Pixel font from pixelfx's gallery is not included.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).

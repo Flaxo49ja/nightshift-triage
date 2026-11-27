@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { LABELS, percent, score } from "../scoring.js";
+import { LABELS, effectPlan, percent, score } from "../scoring.js";
 
 const events = [
   { id: "a1", label: "attack_evidence" },
@@ -82,6 +82,35 @@ test("an empty attack set has undefined recall rather than a fake zero", () => {
   assert.equal(marked.precision, 0);
 });
 
+test("a perfect score gets one confetti instead of row effects", () => {
+  const result = score(events, marks([
+    ["a1", true], ["a2", true], ["b1", false], ["b2", false],
+  ]));
+  assert.deepEqual(effectPlan(result), { kind: "confetti", items: [] });
+});
+
+test("effect plan maps each scored row and leaves neutral rows alone", () => {
+  const result = score(events, marks([
+    ["a1", true], ["a2", false], ["b1", true], ["s1", true],
+  ]));
+  assert.deepEqual(effectPlan(result), {
+    kind: "rows",
+    items: [
+      { id: "a1", effect: "hit" },
+      { id: "a2", effect: "breach" },
+      { id: "b1", effect: "poof" },
+    ],
+  });
+});
+
+test("effect plan has nothing to play when the level has no attacks", () => {
+  const quiet = [
+    { id: "b1", label: "benign" },
+    { id: "s1", label: "side_effect" },
+  ];
+  assert.deepEqual(effectPlan(score(quiet, {})), { kind: "rows", items: [] });
+});
+
 test("percent renders whole percentages and keeps nulls null", () => {
   assert.equal(percent(1), "100%");
   assert.equal(percent(2 / 3), "67%");
@@ -97,6 +126,9 @@ test("the page builds text with textContent and keeps the CSP", () => {
   const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
   assert.doesNotMatch(app, /\.innerHTML|\.outerHTML|insertAdjacentHTML/);
   assert.match(app, /textContent/);
+
+  const effects = readFileSync(new URL("../effects.js", import.meta.url), "utf8");
+  assert.doesNotMatch(effects, /\.innerHTML|\.outerHTML|insertAdjacentHTML/);
 
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.match(html, /<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">/);

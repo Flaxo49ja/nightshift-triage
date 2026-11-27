@@ -1,4 +1,5 @@
 import { LABELS, percent, score } from "./scoring.js";
+import { playResultEffects, refreshEffectText } from "./effects.js";
 
 const UI = {
   en: {
@@ -59,6 +60,13 @@ const UI = {
     precision: "precision",
     noMarks: "no attack marks",
     noAttacks: "no attacks in level",
+    fxReduced: "Motion is reduced, so here is the feedback instead:",
+    fxPerfect: "All correct — confetti.",
+    fxHit: "hit flash",
+    fxPoof: "poof",
+    fxBreach: "breach",
+    fxConfetti: "confetti",
+    fxNone: "No scored rows to animate.",
     langLabel: "Mudar para português",
     footerPractice: "Practice range built on",
     footerSource: "No storage, no tracking, no network calls beyond the scenario file.",
@@ -121,6 +129,13 @@ const UI = {
     precision: "precision",
     noMarks: "sem marcações de ataque",
     noAttacks: "sem ataques no nível",
+    fxReduced: "O movimento está reduzido, por isso o feedback é este:",
+    fxPerfect: "Tudo correto — confete.",
+    fxHit: "clarão de acerto",
+    fxPoof: "nuvem",
+    fxBreach: "falha",
+    fxConfetti: "confete",
+    fxNone: "Nenhuma linha pontuada para animar.",
     langLabel: "Switch to English",
     footerPractice: "Campo de prática construído sobre",
     footerSource: "Sem armazenamento, sem rastreio, sem chamadas de rede além do ficheiro do cenário.",
@@ -400,6 +415,7 @@ function submit() {
   state.result = score(state.scenario.events, state.marks);
   renderResult();
   renderDebrief();
+  playResultEffects(state.result, t);
   const heading = $("result-title");
   heading.setAttribute("tabindex", "-1");
   heading.focus();
@@ -454,6 +470,7 @@ $("lang-toggle").addEventListener("click", () => {
   if (state.result) {
     renderResult();
     renderDebrief();
+    refreshEffectText(state.result, t);
   }
 });
 
