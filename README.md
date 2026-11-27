@@ -1,8 +1,10 @@
 # nightshift triage
 
-A small practice range for reading a systemd journal. One scenario is loaded,
-its events are shown in time order, and you mark each line **Attack** or
-**Normal**. Submit and you get recall, precision, a per-event table, and a
+A small practice range for reading a systemd journal. One scenario is loaded as
+a ticket in a night-shift queue. Open it, mark each line **Attack** or
+**Normal**, name the technique you can defend, write a short note, and choose
+whether to close it as benign, escalate, or ask for more data. The page then
+shows recall, precision, a per-event table, a ticket decision checklist, and a
 debrief explaining the technique the injector simulated.
 
 It is plain HTML, CSS and JavaScript: no framework, no build step, no
@@ -30,6 +32,26 @@ Open <http://localhost:8000/>. Use `?level=2` to load
 The page also works on GitHub Pages, where `index.html` is served from the repo
 root. Nothing is stored or sent: no cookies, no `localStorage`, no analytics,
 and the only network requests are the same-origin scenario and story files.
+
+## Ticket fields
+
+A scenario may include an optional `ticket` object:
+
+```json
+"ticket": {
+  "title": "Repeated reloads during the morning handover",
+  "severity": "high",
+  "reported_by": "Mara Voss",
+  "customer_story": "What the reporter saw.",
+  "expected_action": "escalate"
+}
+```
+
+`expected_action` is one of `close_benign`, `escalate`, or `need_more_data`.
+Without a ticket, the page uses `teach.title`, severity `medium`, and does not
+score the decision. Ticket text is validated like scenario text and rendered
+with `textContent` only. Queue state, marks, technique, note, and status live in
+memory for the current page load.
 
 ## Scoring
 

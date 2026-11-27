@@ -1,6 +1,13 @@
 {
   "id": "73c543857b47",
   "lang": "en",
+  "ticket": {
+    "title": "Repeated reloads during the morning handover",
+    "severity": "high",
+    "reported_by": "Mara Voss",
+    "customer_story": "The console reloaded twice in a few seconds just after the 08:04 backup. Ivo says the timers look ordinary, but I want a second pair of eyes before I sign the incident off.",
+    "expected_action": "escalate"
+  },
   "events": [
     {
       "id": "f0d941efc20ef6bb",

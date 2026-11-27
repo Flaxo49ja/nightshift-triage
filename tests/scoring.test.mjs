@@ -2,7 +2,11 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { LABELS, effectPlan, percent, score } from "../scoring.js";
+import {
+  LABELS, NOTE_WORDS, TICKET_ACTIONS, assessTicket, effectPlan, escalationCheck,
+  expectedTechnique, noteChecklist, percent, score, techniqueCheck, ticketOf,
+  ticketVerdict, validateTicket,
+} from "../scoring.js";
 
 const events = [
   { id: "a1", label: "attack_evidence" },
@@ -120,6 +124,108 @@ test("percent renders whole percentages and keeps nulls null", () => {
 
 test("only the three documented labels are accepted", () => {
   assert.deepEqual(LABELS, ["attack_evidence", "side_effect", "benign"]);
+});
+
+const ticketScenario = {
+  lang: "en",
+  teach: {
+    title: "The 08:04 reload",
+    techniques: [{ technique: "T1053.006", name: "User timer" }],
+  },
+  ticket: {
+    title: "Repeated reload on ws-01",
+    severity: "high",
+    reported_by: "Mara Voss",
+    customer_story: "The console reloaded twice during the morning handover.",
+    expected_action: "escalate",
+  },
+  events: [
+    { id: "a1", label: "attack_evidence", ts: "2026-11-26T08:04:14.000000Z",
+      unit: "backup-sync.timer", message: "Started backup-sync.timer." },
+    { id: "b1", label: "benign", ts: "2026-11-26T08:04:19.000000Z",
+      unit: "user@1000.service", message: "Started backup sync." },
+  ],
+  truth: [{ technique: "T1053.006", event_ids: ["a1"] }],
+};
+
+test("a missing ticket falls back to the teach title at medium severity", () => {
+  assert.deepEqual(ticketOf({ teach: { title: "Quiet night" } }), {
+    title: "Quiet night",
+    severity: "medium",
+    reported_by: "",
+    customer_story: "",
+    expected_action: null,
+  });
+  assert.equal(ticketOf(ticketScenario).title, "Repeated reload on ws-01");
+});
+
+test("a present ticket must have every field and a known action", () => {
+  assert.equal(validateTicket(ticketScenario.ticket), ticketScenario.ticket);
+  for (const field of ["title", "severity", "reported_by", "customer_story", "expected_action"]) {
+    const broken = { ...ticketScenario.ticket, [field]: "" };
+    assert.throws(() => validateTicket(broken), /errTicketField/);
+  }
+  assert.throws(() => validateTicket({ ...ticketScenario.ticket, expected_action: "ignore" }),
+                /errTicketAction/);
+  assert.deepEqual(TICKET_ACTIONS, ["close_benign", "escalate", "need_more_data"]);
+});
+
+test("the technique follows the evidence, or Nothing visible when there is none", () => {
+  assert.equal(expectedTechnique(ticketScenario), "T1053.006");
+  assert.deepEqual(techniqueCheck(ticketScenario, "T1053.006"), {
+    expected: "T1053.006", selected: "T1053.006", correct: true,
+  });
+  assert.equal(techniqueCheck(ticketScenario, "nothing").correct, false);
+
+  const quiet = { ...ticketScenario, events: [ticketScenario.events[1]],
+                  truth: [{ technique: "T1543.002", event_ids: [] }] };
+  assert.equal(expectedTechnique(quiet), "nothing");
+  assert.equal(techniqueCheck(quiet, "nothing").correct, true);
+});
+
+test("escalation is checked against the ticket's expected action", () => {
+  assert.deepEqual(escalationCheck(ticketScenario.ticket, "escalate"), {
+    expected: "escalate", correct: true,
+  });
+  assert.equal(escalationCheck(ticketScenario.ticket, "close_benign").correct, false);
+  assert.deepEqual(escalationCheck({}, "escalate"), { expected: null, correct: null });
+});
+
+test("the note checklist needs a unit or time, a reason and a next step", () => {
+  const en = noteChecklist("backup-sync.timer fired at 08:04:14 because a user timer was armed; escalate to the on-call analyst",
+                           ticketScenario.events, "en");
+  assert.deepEqual(en, { mentionsEvidence: true, hasReason: true, hasNextStep: true, complete: true });
+
+  const unitOnly = noteChecklist("backup-sync.timer looks odd", ticketScenario.events, "en");
+  assert.equal(unitOnly.mentionsEvidence, true);
+  assert.equal(unitOnly.hasReason, false);
+  assert.equal(unitOnly.hasNextStep, false);
+  assert.equal(unitOnly.complete, false);
+
+  const pt = noteChecklist("o temporizador backup-sync.timer às 08:04:14 indica persistência; isolar a máquina",
+                           ticketScenario.events, "pt");
+  assert.equal(pt.complete, true);
+  assert.ok(NOTE_WORDS.pt.reason.includes("indica"));
+});
+
+test("the ticket verdict names what the marks got right and wrong", () => {
+  const perfect = score(ticketScenario.events, { a1: true, b1: false });
+  assert.equal(ticketVerdict(perfect).label, "correct");
+  const noisy = score(ticketScenario.events, { a1: true, b1: true });
+  assert.equal(ticketVerdict(noisy).label, "noisy");
+  const missed = score(ticketScenario.events, { b1: false });
+  assert.equal(ticketVerdict(missed).label, "missed");
+  const quiet = { ...ticketScenario, events: [ticketScenario.events[1]], truth: [] };
+  assert.equal(ticketVerdict(score(quiet.events, {})).label, "nothing_visible");
+});
+
+test("one assessment combines marks, technique, escalation and note", () => {
+  const result = assessTicket(ticketScenario, {}, "T1053.006",
+    "backup-sync.timer at 08:04:14 because it was armed; escalate", "escalate");
+  assert.equal(result.verdict.label, "missed");
+  assert.equal(result.technique.correct, true);
+  assert.equal(result.escalation.correct, true);
+  assert.equal(result.note.complete, true);
 });
 
 test("the page builds text with textContent and keeps the CSP", () => {

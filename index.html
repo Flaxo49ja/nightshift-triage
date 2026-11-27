@@ -25,9 +25,17 @@
     <p data-i18n="disclosure">The answer key is inside the scenario file, so this is practice, not a blind test.</p>
   </section>
 
+  <section id="queue" aria-labelledby="queue-title" hidden>
+    <h2 id="queue-title" data-i18n="queueHeading">Ticket queue</h2>
+    <p data-i18n="queueHelp">One ticket from the night shift. Open it, work the evidence, and decide what happens next.</p>
+    <ul id="queue-list" class="queue"></ul>
+  </section>
+
+  <div id="ticket-view" hidden>
   <section id="briefing" aria-labelledby="briefing-title" hidden>
     <p id="level" class="meta"></p>
     <h2 id="briefing-title"></h2>
+    <div id="ticket-summary" class="ticket-summary"></div>
     <div id="story-briefing" class="story-briefing" hidden></div>
     <p id="prompt"></p>
     <button id="hints-toggle" type="button" aria-expanded="false" aria-controls="hints"></button>
@@ -38,7 +46,21 @@
     <h2 id="events-title" data-i18n="eventsHeading">Events</h2>
     <p data-i18n="eventsHelp">For each line choose Attack or Normal. A line you leave unmarked counts as missed if it was an attack.</p>
     <ol id="events" class="events"></ol>
-    <button id="submit" type="button" class="primary" data-i18n="submit">Submit</button>
+
+    <div class="ticket-controls">
+      <label for="technique" data-i18n="techniqueLabel">Technique</label>
+      <select id="technique"></select>
+
+      <label for="note" data-i18n="noteLabel">Note (max 280 characters)</label>
+      <textarea id="note" rows="4" maxlength="280"></textarea>
+      <p id="note-count" class="note-count" aria-live="polite"></p>
+
+      <div class="ticket-actions">
+        <button type="button" data-action="close_benign" data-i18n="closeBenign">Close as benign</button>
+        <button type="button" data-action="escalate" class="primary" data-i18n="escalate">Escalate</button>
+        <button type="button" data-action="need_more_data" data-i18n="needMore">Need more data</button>
+      </div>
+    </div>
   </section>
 
   <section id="result" aria-labelledby="result-title" hidden>
@@ -47,6 +69,7 @@
     <p id="fx-static" class="fx-static" role="status" hidden></p>
     <label for="result-text" data-i18n="resultLabel">Your result, as plain text</label>
     <textarea id="result-text" readonly rows="2"></textarea>
+    <div id="ticket-assessment" class="ticket-assessment" hidden></div>
     <div class="table-wrap">
       <table>
         <caption class="sr-only" data-i18n="tableCaption">Every event, your mark, and how it counted</caption>
@@ -69,6 +92,9 @@
     <h3 data-i18n="limitsHeading">What this scenario does not show</h3>
     <ul id="limits"></ul>
   </section>
+
+  <button id="queue-back" type="button" data-i18n="backToQueue">Back to queue</button>
+  </div>
 </main>
 
 <footer class="site-footer">

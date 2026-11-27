@@ -100,6 +100,146 @@ export function effectPlan(result) {
   return { kind: "rows", items };
 }
 
+/** The three decisions a ticket can receive. */
+export const TICKET_ACTIONS = ["close_benign", "escalate", "need_more_data"];
+
+/** Reason and next-step cues, kept as data so the check stays bilingual. */
+export const NOTE_WORDS = {
+  en: {
+    reason: ["because", "since", "indicates", "suggests", "consistent", "suspicious",
+             "likely", "evidence", "appears", "looks like", "explains"],
+    next: ["escalate", "isolate", "contain", "investigate", "collect", "review",
+           "disable", "notify", "check", "verify", "monitor", "block", "remove"],
+  },
+  pt: {
+    reason: ["porque", "uma vez que", "indica", "sugere", "consistente", "suspeito",
+             "provavelmente", "evidência", "parece", "explica"],
+    next: ["escalar", "isolar", "conter", "investigar", "recolher", "rever",
+           "desativar", "notificar", "verificar", "monitorizar", "bloquear", "remover"],
+  },
+};
+
+/**
+ * The ticket a scenario presents, with the documented fallback.
+ * An absent ticket is still a ticket: the exercise needs a title and severity.
+ */
+export function ticketOf(scenario) {
+  if (scenario.ticket) return scenario.ticket;
+  return {
+    title: scenario.teach?.title ?? "",
+    severity: "medium",
+    reported_by: "",
+    customer_story: "",
+    expected_action: null,
+  };
+}
+
+/** Validate a present ticket. Missing tickets are handled by ticketOf(). */
+export function validateTicket(ticket) {
+  if (!ticket || typeof ticket !== "object" || Array.isArray(ticket)) {
+    throw new Error("errTicket");
+  }
+  for (const field of ["title", "severity", "reported_by", "customer_story", "expected_action"]) {
+    if (typeof ticket[field] !== "string" || !ticket[field].trim()) {
+      throw new Error("errTicketField");
+    }
+  }
+  if (!TICKET_ACTIONS.includes(ticket.expected_action)) {
+    throw new Error("errTicketAction");
+  }
+  return ticket;
+}
+
+/** The technique visible in the attack evidence; silence means "nothing". */
+export function expectedTechnique(scenario) {
+  const owned = (scenario.truth ?? []).find((record) => (record.event_ids ?? []).length);
+  if (owned) return owned.technique;
+  const visible = (scenario.events ?? []).some((event) => event.label === "attack_evidence");
+  return visible ? (scenario.truth?.[0]?.technique ?? "nothing") : "nothing";
+}
+
+export function techniqueCheck(scenario, selected) {
+  const expected = expectedTechnique(scenario);
+  return { expected, selected: selected || null, correct: selected === expected };
+}
+
+export function escalationCheck(ticket, action) {
+  const expected = ticket.expected_action ?? null;
+  return { expected, correct: expected === null ? null : action === expected };
+}
+
+/** What the marks themselves say, in words the ticket result can show. */
+export function ticketVerdict(result) {
+  if (result.attackTotal === 0) {
+    return {
+      label: result.attackMarks ? "false_alarm" : "nothing_visible",
+      recall: result.recall,
+      precision: result.precision,
+    };
+  }
+  if (result.attacksCaught === result.attackTotal && result.falsePositives === 0) {
+    return { label: "correct", recall: result.recall, precision: result.precision };
+  }
+  if (result.attacksCaught === result.attackTotal) {
+    return { label: "noisy", recall: result.recall, precision: result.precision };
+  }
+  if (result.attacksCaught === 0) {
+    return { label: "missed", recall: result.recall, precision: result.precision };
+  }
+  return { label: "partial", recall: result.recall, precision: result.precision };
+}
+
+function evidenceEvents(scenario) {
+  const attacks = (scenario.events ?? []).filter((event) => event.label === "attack_evidence");
+  return attacks.length ? attacks : (scenario.events ?? []);
+}
+
+function mentionsEvidence(note, events) {
+  const text = note.toLowerCase();
+  for (const event of events) {
+    const units = [event.unit, ...(event.message ?? "").matchAll(/[\w@.-]+\.(?:timer|service|socket|scope|target)/gi)];
+    for (const unit of units) {
+      if (unit && text.includes(String(unit).toLowerCase())) return true;
+    }
+    if (event.ts) {
+      const stamp = String(event.ts).slice(11, 19);
+      if (stamp && (text.includes(stamp) || text.includes(stamp.slice(0, 5)))) return true;
+    }
+  }
+  return false;
+}
+
+function hasWord(note, words) {
+  const text = note.toLowerCase();
+  return words.some((word) => text.includes(word));
+}
+
+/** Checklist for the free-text note: evidence, reason, next step. */
+export function noteChecklist(note, events, lang = "en") {
+  const words = NOTE_WORDS[lang] ?? NOTE_WORDS.en;
+  const mentions = mentionsEvidence(note ?? "", events);
+  const reason = hasWord(note ?? "", words.reason);
+  const next = hasWord(note ?? "", words.next);
+  return {
+    mentionsEvidence: mentions,
+    hasReason: reason,
+    hasNextStep: next,
+    complete: mentions && reason && next,
+  };
+}
+
+/** All four judgements for one ticket, from pure inputs only. */
+export function assessTicket(scenario, marks, technique, note, action) {
+  const result = score(scenario.events, marks);
+  return {
+    result,
+    verdict: ticketVerdict(result),
+    technique: techniqueCheck(scenario, technique),
+    escalation: escalationCheck(ticketOf(scenario), action),
+    note: noteChecklist(note, evidenceEvents(scenario), scenario.lang),
+  };
+}
+
 /** 0.6667 -> "67%", null -> null (the caller chooses the wording). */
 export function percent(value) {
   return value === null ? null : `${Math.round(value * 100)}%`;

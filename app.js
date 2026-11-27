@@ -1,4 +1,6 @@
-import { LABELS, percent, score } from "./scoring.js";
+import {
+  LABELS, TICKET_ACTIONS, assessTicket, percent, score, ticketOf, validateTicket,
+} from "./scoring.js";
 import { playResultEffects, refreshEffectText } from "./effects.js";
 import { validateStory, storyOutcome } from "./story.js";
 
@@ -28,11 +30,54 @@ const UI = {
     errStoryOutcome: "The story chapter is missing an outcome line.",
     errStoryHttp: "The server did not return the story chapter.",
     errStoryJson: "The story chapter is not valid JSON.",
+    errTicket: "The ticket is not a ticket object.",
+    errTicketField: "The ticket is missing a field.",
+    errTicketAction: "The ticket has an unknown expected action.",
     storySupervisor: "Night supervisor",
     storySysadmin: "Sysadmin",
     noticeHeading: "Practice, not a blind test",
     disclosure: "The answer key is inside the scenario file, so this is practice, not a blind test.",
     level: "Level",
+    queueHeading: "Ticket queue",
+    queueHelp: "One ticket from the night shift. Open it, work the evidence, and decide what happens next.",
+    queueOpen: "Open ticket",
+    queueStatusNew: "New",
+    queueStatusClosed: "Closed as benign",
+    queueStatusEscalated: "Escalated",
+    queueStatusNeeds: "Needs more data",
+    severityLabel: "Severity",
+    reportedBy: "Reported by",
+    customerStory: "Customer story",
+    ticketPrompt: "Read the events and mark each Attack or Normal. Then name the technique you can defend, write a short note with a reason and a next step, and decide what happens to the ticket.",
+    techniqueLabel: "Technique",
+    chooseTechnique: "Choose a technique",
+    nothingVisible: "Nothing visible",
+    noteLabel: "Note (max 280 characters)",
+    noteCount: "characters",
+    closeBenign: "Close as benign",
+    escalate: "Escalate",
+    needMore: "Need more data",
+    backToQueue: "Back to queue",
+    decisionHeading: "Ticket decision",
+    verdictLabel: "Marks",
+    techniqueResult: "Technique",
+    escalationResult: "Decision",
+    noteResult: "Note",
+    verdictCorrect: "the marks match the evidence",
+    verdictNoisy: "all attacks caught, but ordinary lines were marked",
+    verdictMissed: "at least one attack was missed",
+    verdictPartial: "some attacks were missed",
+    verdictNothingVisible: "no attack is visible in the log",
+    verdictFalseAlarm: "an attack was marked where there was none",
+    correct: "correct",
+    incorrect: "incorrect",
+    notScored: "not scored",
+    expected: "expected",
+    noteEvidence: "mentions a unit or time",
+    noteReason: "gives a reason",
+    noteNext: "names a next step",
+    checkOn: "met",
+    checkOff: "missing",
     hintsShow: "Show hints",
     hintsHide: "Hide hints",
     eventsHeading: "Events",
@@ -108,9 +153,52 @@ const UI = {
     errStoryJson: "O capítulo da história não é JSON válido.",
     storySupervisor: "Supervisora noturna",
     storySysadmin: "Administrador de sistemas",
+    errTicket: "O ticket não é um objeto de ticket.",
+    errTicketField: "O ticket não tem um campo obrigatório.",
+    errTicketAction: "O ticket tem uma ação esperada desconhecida.",
     noticeHeading: "Prática, não um teste cego",
     disclosure: "A chave de respostas está dentro do ficheiro do cenário, por isso isto é prática, não um teste cego.",
     level: "Nível",
+    queueHeading: "Fila de tickets",
+    queueHelp: "Um ticket do turno da noite. Abra-o, trabalhe a evidência e decida o que acontece a seguir.",
+    queueOpen: "Abrir ticket",
+    queueStatusNew: "Novo",
+    queueStatusClosed: "Fechado como benigno",
+    queueStatusEscalated: "Escalado",
+    queueStatusNeeds: "Precisa de mais dados",
+    severityLabel: "Severidade",
+    reportedBy: "Reportado por",
+    customerStory: "Relato do cliente",
+    ticketPrompt: "Leia os eventos e marque cada um como Ataque ou Normal. Depois indique a técnica que consegue defender, escreva uma nota curta com um motivo e um próximo passo, e decida o destino do ticket.",
+    techniqueLabel: "Técnica",
+    chooseTechnique: "Escolher uma técnica",
+    nothingVisible: "Nada visível",
+    noteLabel: "Nota (máximo 280 caracteres)",
+    noteCount: "caracteres",
+    closeBenign: "Fechar como benigno",
+    escalate: "Escalar",
+    needMore: "Precisa de mais dados",
+    backToQueue: "Voltar à fila",
+    decisionHeading: "Decisão do ticket",
+    verdictLabel: "Marcações",
+    techniqueResult: "Técnica",
+    escalationResult: "Decisão",
+    noteResult: "Nota",
+    verdictCorrect: "as marcações correspondem à evidência",
+    verdictNoisy: "todos os ataques apanhados, mas linhas normais foram marcadas",
+    verdictMissed: "pelo menos um ataque passou",
+    verdictPartial: "alguns ataques passaram",
+    verdictNothingVisible: "não há ataque visível no registo",
+    verdictFalseAlarm: "foi marcado um ataque onde não havia nenhum",
+    correct: "correto",
+    incorrect: "incorreto",
+    notScored: "não avaliado",
+    expected: "esperado",
+    noteEvidence: "menciona uma unidade ou hora",
+    noteReason: "apresenta um motivo",
+    noteNext: "indica um próximo passo",
+    checkOn: "cumprido",
+    checkOff: "em falta",
     hintsShow: "Mostrar dicas",
     hintsHide: "Esconder dicas",
     eventsHeading: "Eventos",
@@ -166,8 +254,13 @@ const state = {
   level: 1,
   scenario: null,
   story: null,
+  ticket: null,
+  ticketStatus: "new",
   marks: {},
+  technique: "",
+  note: "",
   result: null,
+  assessment: null,
   hintsOpen: false,
 };
 
@@ -206,6 +299,7 @@ function validate(data) {
       fail("errTruthRecord");
     }
   }
+  if (data.ticket !== undefined) validateTicket(data.ticket);
   return data;
 }
 
@@ -234,6 +328,8 @@ function showError(message, detail) {
   box.append(title, body);
   box.hidden = false;
   $("load-note").hidden = true;
+  $("queue").hidden = true;
+  $("ticket-view").hidden = true;
   $("briefing").hidden = true;
   $("events-section").hidden = true;
 }
@@ -253,7 +349,7 @@ function renderBriefing() {
   const { scenario } = state;
   $("level").textContent = `${t("level")} ${state.level}`;
   $("briefing-title").textContent = scenario.teach.title;
-  $("prompt").textContent = scenario.teach.prompt;
+  $("prompt").textContent = t("ticketPrompt");
 
   const hints = $("hints");
   hints.replaceChildren();
@@ -263,6 +359,150 @@ function renderBriefing() {
   hints.hidden = !state.hintsOpen;
   updateHintsButton();
   $("briefing").hidden = false;
+}
+
+function statusText() {
+  return t({
+    new: "queueStatusNew",
+    closed: "queueStatusClosed",
+    escalated: "queueStatusEscalated",
+    needs_data: "queueStatusNeeds",
+  }[state.ticketStatus] ?? "queueStatusNew");
+}
+
+function renderQueue() {
+  const list = $("queue-list");
+  list.replaceChildren();
+  if (!state.ticket) return;
+  const item = document.createElement("li");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "queue-ticket";
+  button.append(textNode("span", "queue-ticket-title", state.ticket.title));
+  const meta = textNode("span", "queue-ticket-meta",
+    `${t("severityLabel")} ${state.ticket.severity} · ${statusText()}`);
+  button.append(meta);
+  if (state.ticket.reported_by) {
+    button.append(textNode("span", "queue-ticket-reporter",
+      `${t("reportedBy")} ${state.ticket.reported_by}`));
+  }
+  button.addEventListener("click", openTicket);
+  item.append(button);
+  list.append(item);
+}
+
+function renderTicketSummary() {
+  const box = $("ticket-summary");
+  box.replaceChildren();
+  if (!state.ticket) return;
+  const dl = document.createElement("dl");
+  const add = (label, value) => {
+    if (!value) return;
+    dl.append(textNode("dt", "", label), textNode("dd", "", value));
+  };
+  add(t("severityLabel"), state.ticket.severity);
+  add(t("reportedBy"), state.ticket.reported_by);
+  add(t("customerStory"), state.ticket.customer_story);
+  box.append(dl);
+}
+
+function actionText(action) {
+  if (action === "close_benign") return t("closeBenign");
+  if (action === "escalate") return t("escalate");
+  if (action === "need_more_data") return t("needMore");
+  return t("notScored");
+}
+
+function renderTicketControls() {
+  const select = $("technique");
+  select.replaceChildren();
+  const placeholder = textNode("option", "", t("chooseTechnique"));
+  placeholder.value = "";
+  select.append(placeholder);
+  for (const technique of state.scenario.teach.techniques) {
+    const option = textNode("option", "",
+      `${technique.name ?? technique.technique} (${technique.technique})`);
+    option.value = technique.technique;
+    select.append(option);
+  }
+  const nothing = textNode("option", "", t("nothingVisible"));
+  nothing.value = "nothing";
+  select.append(nothing);
+  select.value = state.technique;
+
+  const note = $("note");
+  note.value = state.note;
+  $("note-count").textContent = `${state.note.length} / 280 ${t("noteCount")}`;
+}
+
+function renderAssessment() {
+  const box = $("ticket-assessment");
+  box.replaceChildren();
+  if (!state.assessment) {
+    box.hidden = true;
+    return;
+  }
+  const { verdict, technique, escalation, note } = state.assessment;
+  const verdictKey = {
+    correct: "verdictCorrect",
+    noisy: "verdictNoisy",
+    missed: "verdictMissed",
+    partial: "verdictPartial",
+    nothing_visible: "verdictNothingVisible",
+    false_alarm: "verdictFalseAlarm",
+  }[verdict.label] ?? "verdictMissed";
+  box.append(textNode("h3", "", t("decisionHeading")));
+  const list = document.createElement("ul");
+  list.append(textNode("li", "",
+    `${t("verdictLabel")}: ${t(verdictKey)}`));
+
+  const expectedTechnique = technique.expected === "nothing"
+    ? t("nothingVisible") : technique.expected;
+  list.append(textNode("li", "",
+    `${t("techniqueResult")}: ${t(technique.correct ? "correct" : "incorrect")} — ` +
+    `${t("expected")} ${expectedTechnique}`));
+
+  const decision = escalation.correct === null
+    ? t("notScored")
+    : t(escalation.correct ? "correct" : "incorrect");
+  const expectedAction = escalation.expected === null
+    ? "" : ` — ${t("expected")} ${actionText(escalation.expected)}`;
+  list.append(textNode("li", "", `${t("escalationResult")}: ${decision}${expectedAction}`));
+
+  const checks = [
+    [note.mentionsEvidence, t("noteEvidence")],
+    [note.hasReason, t("noteReason")],
+    [note.hasNextStep, t("noteNext")],
+  ];
+  const noteItem = textNode("li", "");
+  noteItem.append(document.createTextNode(`${t("noteResult")}: `),
+    ...checks.map(([ok, label]) =>
+      textNode("span", ok ? "check-on" : "check-off",
+        `${ok ? "✓" : "✗"} ${label} (${t(ok ? "checkOn" : "checkOff")}) `)));
+  list.append(noteItem);
+  box.append(list);
+  box.hidden = false;
+}
+
+function openTicket() {
+  $("queue").hidden = true;
+  $("ticket-view").hidden = false;
+  renderTicketControls();
+  if (state.result) {
+    renderResult();
+    renderAssessment();
+    renderDebrief();
+    renderStoryOutcome();
+  }
+  document.title = `${state.ticket.title} — ${t("appTitle")}`;
+  $("briefing").scrollIntoView({ block: "start" });
+}
+
+function showQueue() {
+  $("ticket-view").hidden = true;
+  $("queue").hidden = false;
+  renderQueue();
+  document.title = `${t("queueHeading")} — ${t("appTitle")}`;
 }
 
 function storyLocale() {
@@ -471,10 +711,18 @@ function renderDebrief() {
   $("debrief").hidden = false;
 }
 
-function submit() {
-  if (!state.scenario) return;
-  state.result = score(state.scenario.events, state.marks);
+function decide(action) {
+  if (!state.scenario || !TICKET_ACTIONS.includes(action)) return;
+  state.technique = $("technique").value;
+  state.note = $("note").value.slice(0, 280);
+  state.assessment = assessTicket(state.scenario, state.marks, state.technique,
+                                  state.note, action);
+  state.result = state.assessment.result;
+  state.ticketStatus = action === "close_benign" ? "closed"
+    : action === "escalate" ? "escalated" : "needs_data";
+  renderQueue();
   renderResult();
+  renderAssessment();
   renderDebrief();
   renderStoryOutcome();
   playResultEffects(state.result, t);
@@ -536,14 +784,21 @@ async function load() {
     }
 
     state.lang = state.scenario.lang === "pt" ? "pt" : "en";
+    state.ticket = ticketOf(state.scenario);
     applyStatic();
     $("load-note").hidden = true;
     $("error").hidden = true;
-    document.title = `${state.scenario.teach.title} — ${t("appTitle")}`;
+    document.title = `${t("queueHeading")} — ${t("appTitle")}`;
     renderBriefing();
+    renderTicketSummary();
     renderStoryBriefing();
     renderEvents();
-    $("briefing").scrollIntoView({ block: "start" });
+    renderTicketControls();
+    $("queue").hidden = false;
+    renderQueue();
+    $("ticket-view").hidden = true;
+    $("result").hidden = true;
+    $("debrief").hidden = true;
   } catch (error) {
     showError(error, t(error && error.message in UI[state.lang] ? error.message : "errScenario"));
   }
@@ -553,12 +808,18 @@ $("lang-toggle").addEventListener("click", () => {
   state.lang = state.lang === "en" ? "pt" : "en";
   applyStatic();
   if (!state.scenario) return;
-  document.title = `${state.scenario.teach.title} — ${t("appTitle")}`;
+  document.title = $("queue").hidden
+    ? `${state.ticket.title} — ${t("appTitle")}`
+    : `${t("queueHeading")} — ${t("appTitle")}`;
   renderBriefing();
+  renderTicketSummary();
   renderStoryBriefing();
   renderEvents();
+  renderTicketControls();
+  renderQueue();
   if (state.result) {
     renderResult();
+    renderAssessment();
     renderDebrief();
     renderStoryOutcome();
     refreshEffectText(state.result, t);
@@ -571,6 +832,19 @@ $("hints-toggle").addEventListener("click", () => {
   updateHintsButton();
 });
 
-$("submit").addEventListener("click", submit);
+for (const button of document.querySelectorAll("[data-action]")) {
+  button.addEventListener("click", () => decide(button.dataset.action));
+}
+
+$("technique").addEventListener("change", () => {
+  state.technique = $("technique").value;
+});
+
+$("note").addEventListener("input", () => {
+  state.note = $("note").value.slice(0, 280);
+  $("note-count").textContent = `${state.note.length} / 280 ${t("noteCount")}`;
+});
+
+$("queue-back").addEventListener("click", showQueue);
 
 load();
