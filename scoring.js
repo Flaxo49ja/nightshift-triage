@@ -100,6 +100,15 @@ export function effectPlan(result) {
   return { kind: "rows", items };
 }
 
+/** Every technique this game asks about, in the order the page lists them. */
+export const GAME_TECHNIQUES = [
+  { technique: "T1548.003", name: "Sudo privilege enumeration" },
+  { technique: "T1053.006", name: "Systemd timers" },
+  { technique: "T1543.002", name: "User service persistence" },
+  { technique: "T1105", name: "Ingress tool transfer" },
+  { technique: "T1046", name: "Network service discovery" },
+];
+
 /** The three decisions a ticket can receive. */
 export const TICKET_ACTIONS = ["close_benign", "escalate", "need_more_data"];
 

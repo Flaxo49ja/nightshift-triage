@@ -31,8 +31,17 @@ Open <http://localhost:8000/>. Use `?level=2` to load
 
 Level 1 is a 20-event night generated from a recorded session with the quiet
 collection as `--noise`. Level 2 is a blind-spot night: every event is benign,
-there is no answer key, and the correct answer is **Nothing visible** (close as
-benign).
+there is no answer key, and the correct answer is **Nothing visible** but the
+decision is **Need more data** — this log cannot prove what created the user
+service, so closing it as benign would be wrong. The debrief and supervisor
+outcome name the missing telemetry: watch `~/.config/systemd/user`, or enable
+auditd for writes and execve.
+
+The technique dropdown is the same in every level: every technique in the game
+plus **Nothing visible**. Event times are shown in UTC with an explicit `UTC`
+label, and the story uses the same clock as the scenario. The note checklist
+looks only for evidence, a reason and a next step; it does not judge the quality
+of the reasoning.
 
 The page also works on GitHub Pages, where `index.html` is served from the repo
 root. Nothing is stored or sent: no cookies, no `localStorage`, no analytics,
@@ -48,7 +57,7 @@ A scenario may include an optional `ticket` object:
   "severity": "high",
   "reported_by": "Mara Voss",
   "customer_story": "What the reporter saw.",
-  "expected_action": "escalate"
+  "expected_action": "need_more_data"
 }
 ```
 

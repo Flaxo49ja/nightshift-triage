@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
-  LABELS, NOTE_WORDS, TICKET_ACTIONS, assessTicket, effectPlan, escalationCheck,
+  GAME_TECHNIQUES, LABELS, NOTE_WORDS, TICKET_ACTIONS, assessTicket, effectPlan, escalationCheck,
   expectedTechnique, noteChecklist, percent, score, techniqueCheck, ticketOf,
   ticketVerdict, validateTicket,
 } from "../scoring.js";
@@ -239,4 +239,11 @@ test("the page builds text with textContent and keeps the CSP", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.match(html, /<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">/);
   assert.doesNotMatch(html, /<script(?![^>]*src=)/);
+});
+
+
+test("the game declares every technique in one fixed order", () => {
+  assert.deepEqual(GAME_TECHNIQUES.map((entry) => entry.technique),
+                   ["T1548.003", "T1053.006", "T1543.002", "T1105", "T1046"]);
+  assert.ok(GAME_TECHNIQUES.every((entry) => entry.name));
 });

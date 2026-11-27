@@ -218,6 +218,12 @@ textarea:focus-visible,
   resize: vertical;
 }
 
+.note-help {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
 .note-count {
   margin: 0;
   color: var(--muted);

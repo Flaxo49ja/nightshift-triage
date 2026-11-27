@@ -1,8 +1,9 @@
 import {
-  LABELS, TICKET_ACTIONS, assessTicket, percent, score, ticketOf, validateTicket,
+  GAME_TECHNIQUES, LABELS, TICKET_ACTIONS, assessTicket, percent, score, ticketOf,
+  validateTicket,
 } from "./scoring.js";
 import { playResultEffects, refreshEffectText } from "./effects.js";
-import { validateStory, storyOutcome } from "./story.js";
+import { fillStory, storyClock, storyOutcome, utcClock, validateStory } from "./story.js";
 
 const UI = {
   en: {
@@ -54,6 +55,7 @@ const UI = {
     nothingVisible: "Nothing visible",
     noteLabel: "Note (max 280 characters)",
     noteCount: "characters",
+    noteHelp: "The note checklist looks for evidence, a reason and a next step. It does not judge the quality of the reasoning.",
     closeBenign: "Close as benign",
     escalate: "Escalate",
     needMore: "Need more data",
@@ -111,6 +113,7 @@ const UI = {
     blindSpot: "Blind spot — no rule can see this",
     logNeedDefault: "You would need journald lines for systemd unit starts and timer runs, with the unit name and timestamp kept intact.",
     logNeedBlind: "You would need process-level telemetry that records the executable and its arguments; a unit-start line alone cannot show what wrote the drop-in.",
+    logNeedT1543: "You cannot prove it from this log: it shows a description and a user-manager service start, not who wrote the unit. Watch ~/.config/systemd/user and keep unit start/stop lines with the unit name and timestamp, or enable auditd to record file writes and execve. Closing it as benign would be wrong because the service is unexplained, and this log cannot clear it.",
     recall: "recall",
     precision: "precision",
     noMarks: "no attack marks",
@@ -175,6 +178,7 @@ const UI = {
     nothingVisible: "Nada visível",
     noteLabel: "Nota (máximo 280 caracteres)",
     noteCount: "caracteres",
+    noteHelp: "A lista da nota procura evidência, um motivo e um próximo passo. Não avalia a qualidade do raciocínio.",
     closeBenign: "Fechar como benigno",
     escalate: "Escalar",
     needMore: "Precisa de mais dados",
@@ -232,6 +236,7 @@ const UI = {
     blindSpot: "Ponto cego — nenhuma regra consegue ver isto",
     logNeedDefault: "Precisaria de linhas do journald para inícios de unidades systemd e execuções de timers, com o nome da unidade e o timestamp intactos.",
     logNeedBlind: "Precisaria de telemetria ao nível do processo, que registe o executável e os argumentos; uma linha de início de unidade não mostra quem escreveu o drop-in.",
+    logNeedT1543: "Não consegue provar isto a partir deste registo: ele mostra uma descrição e o arranque de um serviço do gestor de utilizador, não quem escreveu a unidade. Vigia ~/.config/systemd/user e guarda as linhas de início/paragem com o nome da unidade e o timestamp, ou ativa o auditd para registar escritas e execve. Fechar como benigno seria errado porque o serviço está inexplicado e este registo não o iliba.",
     recall: "recall",
     precision: "precision",
     noMarks: "sem marcações de ataque",
@@ -419,9 +424,9 @@ function renderTicketControls() {
   const placeholder = textNode("option", "", t("chooseTechnique"));
   placeholder.value = "";
   select.append(placeholder);
-  for (const technique of state.scenario.teach.techniques) {
+  for (const technique of GAME_TECHNIQUES) {
     const option = textNode("option", "",
-      `${technique.name ?? technique.technique} (${technique.technique})`);
+      `${technique.name} (${technique.technique})`);
     option.value = technique.technique;
     select.append(option);
   }
@@ -517,12 +522,15 @@ function renderStoryBriefing() {
   }
   const locale = storyLocale();
   box.replaceChildren();
-  box.append(textNode("h3", "story-title", locale.title));
+  box.append(textNode("h3", "story-title", fillStory(locale.title, storyClock(state.scenario))));
 
+  const clock = storyClock(state.scenario);
   const quote = document.createElement("blockquote");
   quote.className = "story-quote";
   const lines = document.createElement("div");
-  for (const line of locale.briefing) lines.append(textNode("p", "story-line", line));
+  for (const line of locale.briefing) {
+    lines.append(textNode("p", "story-line", fillStory(line, clock)));
+  }
   quote.append(lines, textNode("footer", "story-speaker",
                 `${state.story.supervisor} · ${t("storySupervisor")}`));
   box.append(quote);
@@ -542,7 +550,8 @@ function renderStoryOutcome() {
     return;
   }
   const locale = storyLocale();
-  line.textContent = `${state.story.supervisor}: ${locale.outcomes[storyOutcome(state.result)]}`;
+  const action = state.ticket?.expected_action ?? null;
+  line.textContent = `${state.story.supervisor}: ${locale.outcomes[storyOutcome(state.result, action)]}`;
   line.hidden = false;
 }
 
@@ -576,7 +585,7 @@ function renderEvents() {
     item.className = "event";
 
     const meta = textNode("p", "event-meta");
-    const time = textNode("time", "event-time", shortTime(event.ts));
+    const time = textNode("time", "event-time", utcClock(event.ts));
     time.dateTime = event.ts;
     meta.append(time, document.createTextNode(` · ${event.source}`));
     if (event.unit) meta.append(document.createTextNode(` · ${event.unit}`));
@@ -627,7 +636,7 @@ function renderResult() {
     const row = state.result.rows[index];
     const tr = document.createElement("tr");
     const eventCell = textNode("td", "cell-event");
-    eventCell.append(textNode("span", "cell-time", shortTime(event.ts)),
+    eventCell.append(textNode("span", "cell-time", utcClock(event.ts)),
                      document.createTextNode(" "),
                      textNode("span", "", event.message));
     tr.append(eventCell, textNode("td", "", t(row.marked)),
@@ -682,8 +691,10 @@ function techniqueCard(technique) {
   }
   card.append(rule);
 
-  card.append(textNode("p", "log-need",
-                       `${t("logNeedDefault")} ${technique.blind_spot ? t("logNeedBlind") : ""}`.trim()));
+  const need = technique.technique === "T1543.002"
+    ? t("logNeedT1543")
+    : `${t("logNeedDefault")} ${technique.blind_spot ? t("logNeedBlind") : ""}`.trim();
+  card.append(textNode("p", "log-need", need));
   return card;
 }
 
