@@ -12,96 +12,230 @@
 <a class="skip-link" href="#main" data-i18n="skip">Skip to the exercise</a>
 
 <header class="site-header">
-  <h1 data-i18n="appTitle">nightshift triage</h1>
-  <button id="lang-toggle" type="button" aria-label="Mudar para português" lang="pt">PT</button>
+  <div class="brand">
+    <span class="brand-icon" data-icon="frost" aria-hidden="true"></span>
+    <div class="brand-copy">
+      <span class="company" id="company-name">Tallow Lane Cold Storage</span>
+      <h1 data-i18n="appTitle">nightshift triage</h1>
+    </div>
+  </div>
+  <div class="header-side">
+    <span class="utc-pill"><span class="icon" data-icon="clock" aria-hidden="true"></span>UTC</span>
+    <button id="lang-toggle" type="button" aria-label="Mudar para português" lang="pt">PT</button>
+  </div>
 </header>
 
 <main id="main">
-  <p id="load-note" class="load-note" data-i18n="loading">Loading level…</p>
+  <p id="load-note" class="load-note" data-i18n="loading">Loading nights…</p>
   <div id="error" class="error" role="alert" hidden></div>
 
-  <section class="notice" aria-labelledby="notice-heading">
-    <h2 id="notice-heading" data-i18n="noticeHeading">Practice, not a blind test</h2>
-    <p data-i18n="disclosure">The answer key is inside the scenario file, so this is practice, not a blind test.</p>
+  <section id="start-view" class="start-view" hidden aria-labelledby="start-title">
+    <div class="start-intro">
+      <p class="eyebrow" data-i18n="startEyebrow">Night desk · practice range</p>
+      <h2 id="start-title" data-i18n="chooseNight">Choose a night</h2>
+      <p class="lede" data-i18n="startHelp">Two handovers from the same cold-storage site. Read the log, mark what is hostile, and decide what happens to the ticket.</p>
+    </div>
+
+    <div class="start-layout">
+      <section class="night-board" aria-labelledby="nights-heading">
+        <div class="section-heading">
+          <h3 id="nights-heading" data-i18n="nightsHeading">Nights</h3>
+          <span id="night-count" class="count"></span>
+        </div>
+        <ul id="night-list" class="night-list"></ul>
+        <div class="start-actions">
+          <button id="start-button" class="primary big" type="button">
+            <span data-i18n="startNight">Start night</span>
+            <span class="button-icon" data-icon="arrow" aria-hidden="true"></span>
+          </button>
+          <p class="key-hint" data-i18n="startKeys">↑ ↓ choose · Enter start</p>
+        </div>
+      </section>
+
+      <aside class="start-aside">
+        <section class="steps-card" aria-labelledby="steps-title">
+          <div class="section-heading">
+            <h3 id="steps-title" data-i18n="howHeading">How a night works</h3>
+            <span class="icon muted-icon" data-icon="moon" aria-hidden="true"></span>
+          </div>
+          <ol class="steps">
+            <li><span class="step-num">1</span><span data-i18n="howOne">Read the handover and ticket.</span></li>
+            <li><span class="step-num">2</span><span data-i18n="howTwo">Mark each log line Attack or Normal.</span></li>
+            <li><span class="step-num">3</span><span data-i18n="howThree">Name the technique and write a short note.</span></li>
+            <li><span class="step-num">4</span><span data-i18n="howFour">Close, escalate, or ask for more data.</span></li>
+          </ol>
+        </section>
+
+        <section class="grading-card" aria-labelledby="grading-title">
+          <div class="section-heading">
+            <h3 id="grading-title" data-i18n="gradingHeading">How it's graded</h3>
+            <span class="icon muted-icon" data-icon="scale" aria-hidden="true"></span>
+          </div>
+          <p data-i18n="gradingLine">Four parts: your evidence marks, the technique, the ticket decision, and the note checklist.</p>
+        </section>
+      </aside>
+    </div>
   </section>
 
-  <section id="queue" aria-labelledby="queue-title" hidden>
-    <h2 id="queue-title" data-i18n="queueHeading">Ticket queue</h2>
-    <p data-i18n="queueHelp">One ticket from the night shift. Open it, work the evidence, and decide what happens next.</p>
-    <ul id="queue-list" class="queue"></ul>
-  </section>
-
-  <div id="ticket-view" hidden>
-  <section id="briefing" aria-labelledby="briefing-title" hidden>
-    <p id="level" class="meta"></p>
-    <h2 id="briefing-title"></h2>
-    <div id="ticket-summary" class="ticket-summary"></div>
-    <div id="story-briefing" class="story-briefing" hidden></div>
-    <p id="prompt"></p>
-    <button id="hints-toggle" type="button" aria-expanded="false" aria-controls="hints"></button>
-    <ul id="hints" class="hints" hidden></ul>
-  </section>
-
-  <section id="events-section" aria-labelledby="events-title" hidden>
-    <h2 id="events-title" data-i18n="eventsHeading">Events</h2>
-    <p data-i18n="eventsHelp">For each line choose Attack or Normal. A line you leave unmarked counts as missed if it was an attack.</p>
-    <ol id="events" class="events"></ol>
-
-    <div class="ticket-controls">
-      <label for="technique" data-i18n="techniqueLabel">Technique</label>
-      <select id="technique"></select>
-
-      <label for="note" data-i18n="noteLabel">Note (max 280 characters)</label>
-      <textarea id="note" rows="4" maxlength="280"></textarea>
-      <p id="note-count" class="note-count" aria-live="polite"></p>
-      <p class="note-help" data-i18n="noteHelp">The note checklist looks for evidence, a reason and a next step. It does not judge the quality of the reasoning.</p>
-
-      <div class="ticket-actions">
-        <button type="button" data-action="close_benign" data-i18n="closeBenign">Close as benign</button>
-        <button type="button" data-action="escalate" class="primary" data-i18n="escalate">Escalate</button>
-        <button type="button" data-action="need_more_data" data-i18n="needMore">Need more data</button>
+  <section id="console-view" class="console" hidden aria-labelledby="console-title">
+    <div class="console-topbar">
+      <div class="console-heading">
+        <p class="eyebrow" id="console-company" data-i18n="consoleEyebrow">Operations console</p>
+        <h2 id="console-title"></h2>
+      </div>
+      <div class="console-clock">
+        <span class="utc-pill"><span class="icon" data-icon="clock" aria-hidden="true"></span>UTC</span>
+        <span id="console-night" class="night-tag"></span>
       </div>
     </div>
-  </section>
 
-  <section id="result" aria-labelledby="result-title" hidden>
-    <h2 id="result-title" data-i18n="resultHeading">Result</h2>
-    <canvas id="fx-canvas" class="fx-canvas" width="240" height="150" aria-hidden="true" hidden></canvas>
-    <p id="fx-static" class="fx-static" role="status" hidden></p>
-    <label for="result-text" data-i18n="resultLabel">Your result, as plain text</label>
-    <textarea id="result-text" readonly rows="2"></textarea>
-    <div id="ticket-assessment" class="ticket-assessment" hidden></div>
-    <div class="table-wrap">
-      <table>
-        <caption class="sr-only" data-i18n="tableCaption">Every event, your mark, and how it counted</caption>
-        <thead id="table-head"></thead>
-        <tbody id="table-body"></tbody>
-      </table>
+    <div class="console-grid">
+      <aside class="queue-panel" aria-labelledby="queue-heading">
+        <div class="section-heading">
+          <h3 id="queue-heading" data-i18n="queueHeading">Queue</h3>
+          <span class="icon muted-icon" data-icon="ticket" aria-hidden="true"></span>
+        </div>
+        <div id="queue-card" class="queue-card"></div>
+        <button id="back-to-nights" class="ghost" type="button">
+          <span class="button-icon" data-icon="arrow-left" aria-hidden="true"></span>
+          <span data-i18n="allNights">All nights</span>
+        </button>
+      </aside>
+
+      <section class="work-panel">
+        <div class="tabbar" role="tablist" aria-label="Ticket workspace">
+          <button id="tab-summary" class="tab" type="button" role="tab" aria-selected="true" aria-controls="panel-summary" data-tab="summary">
+            <span class="icon" data-icon="file" aria-hidden="true"></span><span data-i18n="tabSummary">Summary</span>
+          </button>
+          <button id="tab-evidence" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-evidence" data-tab="evidence" tabindex="-1">
+            <span class="icon" data-icon="list" aria-hidden="true"></span><span data-i18n="tabEvidence">Evidence</span>
+          </button>
+          <button id="tab-note" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-note" data-tab="note" tabindex="-1">
+            <span class="icon" data-icon="pen" aria-hidden="true"></span><span data-i18n="tabNote">Note &amp; decision</span>
+          </button>
+        </div>
+
+        <div id="panel-summary" class="tab-panel summary-panel" role="tabpanel" aria-labelledby="tab-summary">
+          <div class="summary-head">
+            <div>
+              <p id="level" class="eyebrow"></p>
+              <h2 id="briefing-title"></h2>
+            </div>
+            <div id="summary-severity"></div>
+          </div>
+          <div id="ticket-summary" class="ticket-summary"></div>
+          <div id="story-briefing" class="story-briefing" hidden></div>
+          <p id="prompt" class="prompt"></p>
+          <div class="summary-tools">
+            <button id="hints-toggle" type="button" aria-expanded="false" aria-controls="hints"></button>
+            <button id="jump-evidence" class="primary" type="button">
+              <span data-i18n="reviewEvidence">Review evidence</span>
+              <span class="button-icon" data-icon="arrow" aria-hidden="true"></span>
+            </button>
+          </div>
+          <ul id="hints" class="hints" hidden></ul>
+        </div>
+
+        <div id="panel-evidence" class="tab-panel evidence-panel" role="tabpanel" aria-labelledby="tab-evidence" hidden>
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow" data-i18n="logEyebrow">Journal slice</p>
+              <h2 data-i18n="eventsHeading">Evidence log</h2>
+            </div>
+            <p class="key-hint" data-i18n="logKeys">j / k move · a / n mark</p>
+          </div>
+          <p class="panel-help" data-i18n="eventsHelp">Mark each line Attack or Normal. A line left unmarked counts as missed if it was an attack.</p>
+          <div class="log-shell">
+            <div class="log-head" aria-hidden="true">
+              <span>#</span><span>UTC</span><span>Unit</span><span>Message</span><span>Mark</span>
+            </div>
+            <ol id="events" class="log-list"></ol>
+          </div>
+          <div class="log-status" role="status" aria-live="polite">
+            <span><strong id="marked-count">0</strong> <span id="marked-label"></span></span>
+            <span><span data-i18n="statusTechnique">Technique</span> <strong id="status-technique">—</strong></span>
+            <span><span data-i18n="statusNote">Note</span> <strong id="status-note">0</strong>/280</span>
+            <span><span data-i18n="statusDecision">Decision</span> <strong id="status-decision">—</strong></span>
+          </div>
+        </div>
+
+        <div id="panel-note" class="tab-panel note-panel" role="tabpanel" aria-labelledby="tab-note" hidden>
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow" data-i18n="decisionEyebrow">Analyst write-up</p>
+              <h2 data-i18n="decisionHeading">Note &amp; decision</h2>
+            </div>
+          </div>
+          <div class="note-layout">
+            <section class="decision-card">
+              <label for="technique" data-i18n="techniqueLabel">Technique</label>
+              <select id="technique"></select>
+
+              <label for="note" data-i18n="noteLabel">Note (max 280 characters)</label>
+              <textarea id="note" rows="5" maxlength="280"></textarea>
+              <div class="note-meta">
+                <span id="note-count" class="note-count"></span>
+                <ul id="note-checks" class="note-checks"></ul>
+              </div>
+              <p class="note-help" data-i18n="noteHelp">The checklist looks for evidence, a reason, and a next step. It does not judge the quality of the reasoning.</p>
+
+              <div class="ticket-actions">
+                <button type="button" data-action="close_benign" data-i18n="closeBenign">Close as benign</button>
+                <button type="button" data-action="escalate" class="primary" data-i18n="escalate">Escalate</button>
+                <button type="button" data-action="need_more_data" data-i18n="needMore">Need more data</button>
+              </div>
+            </section>
+            <aside class="decision-guide">
+              <h3 data-i18n="decisionGuideHeading">Decision guide</h3>
+              <dl>
+                <div><dt data-i18n="closeBenign">Close as benign</dt><dd data-i18n="guideClose">Use only when the log explains the activity.</dd></div>
+                <div><dt data-i18n="escalate">Escalate</dt><dd data-i18n="guideEscalate">There is hostile evidence worth handing on.</dd></div>
+                <div><dt data-i18n="needMore">Need more data</dt><dd data-i18n="guideNeed">Something is unexplained and this log cannot clear it.</dd></div>
+              </dl>
+            </aside>
+          </div>
+        </div>
+
+        <article id="casefile" class="casefile" hidden aria-labelledby="casefile-title">
+          <div class="casefile-head">
+            <div>
+              <p class="eyebrow" data-i18n="caseFileEyebrow">Case file</p>
+              <h2 id="casefile-title"></h2>
+            </div>
+            <div id="casefile-verdict"></div>
+          </div>
+          <p id="story-outcome" class="story-outcome" hidden></p>
+          <div id="casefile-metrics" class="metric-grid"></div>
+          <div class="casefile-grid">
+            <section class="case-section" aria-labelledby="case-note-title">
+              <h3 id="case-note-title" data-i18n="caseNoteHeading">Note checklist</h3>
+              <ul id="casefile-note" class="checklist"></ul>
+            </section>
+            <section class="case-section" aria-labelledby="case-truth-title">
+              <h3 id="case-truth-title" data-i18n="truthHeading">Truth records</h3>
+              <ul id="truth" class="plain-list"></ul>
+            </section>
+          </div>
+          <section class="case-section" aria-labelledby="case-debrief-title">
+            <h3 id="case-debrief-title" data-i18n="debriefHeading">Debrief</h3>
+            <div id="techniques" class="techniques"></div>
+          </section>
+          <section class="case-section" aria-labelledby="case-limits-title">
+            <h3 id="case-limits-title" data-i18n="limitsHeading">What this scenario does not show</h3>
+            <ul id="limits" class="plain-list"></ul>
+          </section>
+          <div class="casefile-actions">
+            <button id="review-evidence" type="button" data-i18n="reviewEvidence">Review evidence</button>
+            <button id="new-night" class="primary" type="button" data-i18n="allNights">All nights</button>
+          </div>
+        </article>
+      </section>
     </div>
   </section>
-
-  <section id="debrief" aria-labelledby="debrief-title" hidden>
-    <h2 id="debrief-title" data-i18n="debriefHeading">Debrief</h2>
-    <p id="story-outcome" class="story-outcome" hidden></p>
-
-    <h3 data-i18n="techniquesHeading">Techniques</h3>
-    <div id="techniques" class="techniques"></div>
-
-    <h3 data-i18n="truthHeading">Truth records</h3>
-    <ul id="truth"></ul>
-
-    <h3 data-i18n="limitsHeading">What this scenario does not show</h3>
-    <ul id="limits"></ul>
-  </section>
-
-  <button id="queue-back" type="button" data-i18n="backToQueue">Back to queue</button>
-  </div>
 </main>
 
 <footer class="site-footer">
-  <p><span data-i18n="footerPractice">Practice range built on</span>
-    <a href="https://github.com/Flaxo49ja/nightshift">nightshift</a>.
-    <span data-i18n="footerSource">No storage, no tracking, no network calls beyond the scenario file.</span></p>
+  <p data-i18n="footerPractice">Practice only on nightshift: the scenario file contains the answer key.</p>
 </footer>
 
 <noscript>
