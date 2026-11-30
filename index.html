@@ -206,6 +206,52 @@
           </div>
           <p id="story-outcome" class="story-outcome" hidden></p>
           <div id="casefile-metrics" class="metric-grid"></div>
+
+          <section id="rpg-panel" class="rpg-panel" aria-labelledby="rpg-title" hidden>
+            <div class="rpg-head">
+              <div>
+                <p class="eyebrow" data-i18n="rpgEyebrow">Progress</p>
+                <h3 id="rpg-title" data-i18n="rpgHeading">Night record</h3>
+              </div>
+              <div class="rank-summary">
+                <span class="rank-kicker" data-i18n="rankLabel">Rank</span>
+                <strong id="rank-name" class="rank-name"></strong>
+                <span id="rank-xp" class="rank-xp"></span>
+                <span id="rank-next" class="rank-next"></span>
+              </div>
+            </div>
+            <p id="rank-banner" class="rank-banner" role="status" aria-live="polite" hidden></p>
+            <div class="rpg-grid">
+              <div class="xp-block">
+                <table class="xp-table">
+                  <caption id="xp-caption" data-i18n="xpTableCaption">XP from this assessment</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col" data-i18n="xpPart">Part</th>
+                      <th scope="col" data-i18n="xpPoints">XP</th>
+                    </tr>
+                  </thead>
+                  <tbody id="xp-breakdown"></tbody>
+                  <tfoot>
+                    <tr>
+                      <th scope="row" data-i18n="nightXpTotal">Night total</th>
+                      <td id="xp-night-total"></td>
+                    </tr>
+                    <tr>
+                      <th scope="row" data-i18n="nightXpGain">Added to profile</th>
+                      <td id="xp-gain"></td>
+                    </tr>
+                  </tfoot>
+                </table>
+                <p id="xp-replay" class="xp-replay" role="status" hidden></p>
+              </div>
+              <div class="skills-block">
+                <h4 data-i18n="skillLabel">Skills</h4>
+                <ul id="skill-bars" class="skill-bars"></ul>
+              </div>
+            </div>
+          </section>
+
           <div class="casefile-grid">
             <section class="case-section" aria-labelledby="case-note-title">
               <h3 id="case-note-title" data-i18n="caseNoteHeading">Note checklist</h3>

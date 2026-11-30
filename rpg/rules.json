@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "skills": [
+    { "id": "logReading", "en": "Log reading", "pt": "Leitura de registos" },
+    { "id": "techniqueId", "en": "Technique ID", "pt": "Identificação de técnicas" },
+    { "id": "noteWriting", "en": "Note writing", "pt": "Escrita de notas" },
+    { "id": "escalation", "en": "Escalation judgment", "pt": "Julgamento de escalonamento" },
+    { "id": "blindSpots", "en": "Blind spots", "pt": "Pontos cegos" }
+  ],
+  "ranks": [
+    { "id": "trainee", "en": "Trainee", "pt": "Estagiário", "minXp": 0 },
+    { "id": "analyst1", "en": "Analyst I", "pt": "Analista I", "minXp": 50 },
+    { "id": "analyst2", "en": "Analyst II", "pt": "Analista II", "minXp": 120 },
+    { "id": "senior", "en": "Senior", "pt": "Sénior", "minXp": 200 }
+  ],
+  "parts": [
+    {
+      "id": "evidence",
+      "skill": "logReading",
+      "weight": 30,
+      "en": "Evidence marks",
+      "pt": "Marcações da evidência"
+    },
+    {
+      "id": "technique",
+      "skill": "techniqueId",
+      "weight": 20,
+      "en": "Technique",
+      "pt": "Técnica"
+    },
+    {
+      "id": "note",
+      "skill": "noteWriting",
+      "weight": 25,
+      "en": "Note",
+      "pt": "Nota"
+    },
+    {
+      "id": "escalation",
+      "skill": "escalation",
+      "weight": 15,
+      "en": "Ticket decision",
+      "pt": "Decisão do ticket"
+    },
+    {
+      "id": "blindSpot",
+      "skill": "blindSpots",
+      "weight": 10,
+      "en": "Blind spot",
+      "pt": "Ponto cego"
+    }
+  ],
+  "overEscalationPenalty": -10,
+  "skillLevelXp": [0, 10, 40, 70, 100]
+}

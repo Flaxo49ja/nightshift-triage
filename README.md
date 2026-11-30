@@ -13,8 +13,8 @@ server.
 
 A short fictional story chapter frames the exercise: a night supervisor's
 handover before the events and one outcome line after scoring. It is in
-`story/chapter-1.json`, has English and Portuguese text, and adds no sprites,
-maps or XP.
+`story/chapter-1.json`, has English and Portuguese text, and adds no sprites
+or maps.
 
 **Practice, not a blind test.** The scenario file contains the answer key
 (`truth` and event labels), so nobody can be scored fairly with this page. It is
@@ -79,6 +79,17 @@ memory for the current page load.
 - With no Attack marks, precision is displayed as "no attack marks" rather
   than as 0%.
 
+## XP, ranks and skills
+
+The case file after Submit also shows the XP breakdown, current rank, and five
+skills: Log reading, Technique ID, Note writing, Escalation judgment, and Blind
+spots. The weights, rank thresholds, and both language labels live in
+`rpg/rules.json`. `rpg.js` is pure: it turns an assessment into XP, records the
+best score per night, and only awards the difference on a better replay. A
+blind-spot night credits Blind spots only for **Nothing visible** plus **Need
+more data**. The profile is memory-only and sits behind `profile-store.js`, so
+it can be replaced with real storage later.
+
 ## Add a level
 
 Levels are `scenarios/level-N.json`, loaded by number. Export one from
@@ -107,7 +118,9 @@ Requires Node 22 or newer (the tests import the browser's ES module directly,
 with no `package.json` or dependencies). The suite covers all-correct, nothing
 marked, everything marked, neutral side effects, an empty attack set, and
 checks that `app.js` never assigns scenario text as HTML and that the page
-keeps its Content-Security-Policy. Story tests check both locale shapes and the
+keeps its Content-Security-Policy. RPG tests cover perfect and empty runs,
+over-escalation, best-score replay, rank boundaries, skill levels, blind-spot
+credit, and the in-memory store. Story tests check both locale shapes and the
 three outcome selections.
 
 Log lines are untrusted. The page builds every node with `textContent`; a

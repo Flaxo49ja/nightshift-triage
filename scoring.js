@@ -247,6 +247,7 @@ export function assessTicket(scenario, marks, technique, note, action) {
     verdict: ticketVerdict(result),
     technique: techniqueCheck(scenario, technique),
     escalation: escalationCheck(ticketOf(scenario), action),
+    action: action ?? null,
     note: noteChecklist(note, evidenceEvents(scenario), scenario.lang),
   };
 }

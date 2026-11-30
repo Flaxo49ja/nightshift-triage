@@ -1024,10 +1024,12 @@ main {
 
 .casefile {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
 
 .casefile-head {
+  flex-wrap: wrap;
   padding-bottom: 0.8rem;
   border-bottom: 1px solid var(--line);
 }
@@ -1086,6 +1088,230 @@ main {
   color: var(--muted);
   font-size: 0.7rem;
   font-weight: 400;
+}
+
+.casefile,
+.rpg-panel,
+.rpg-grid,
+.xp-block,
+.skills-block {
+  min-width: 0;
+}
+
+.rpg-panel {
+  padding: 1rem;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.rpg-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.rpg-head h3 {
+  margin-bottom: 0;
+}
+
+.rank-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.65rem;
+  padding: 0.55rem 0.7rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.rank-kicker {
+  color: var(--muted);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.rank-name {
+  color: var(--accent);
+  font-size: 1.02rem;
+  line-height: 1.1;
+}
+
+.rank-xp,
+.rank-next {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rank-banner {
+  margin: 0.85rem 0 0;
+  padding: 0.55rem 0.7rem;
+  color: var(--fg);
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.rpg-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+  margin-top: 0.9rem;
+}
+
+.xp-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.xp-table caption {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+  padding-bottom: 0.4rem;
+}
+
+.xp-table th,
+.xp-table td {
+  padding: 0.36rem 0.4rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  text-align: left;
+  vertical-align: baseline;
+  overflow-wrap: anywhere;
+}
+
+.xp-table th:first-child {
+  width: auto;
+}
+
+.xp-table th:last-child,
+.xp-table td:last-child {
+  width: 3.8rem;
+}
+
+.xp-table thead th {
+  color: var(--muted);
+  font-size: 0.66rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.xp-table tbody th,
+.xp-table tfoot th {
+  font-weight: 500;
+}
+
+.xp-table th:last-child,
+.xp-table td:last-child {
+  text-align: right;
+}
+
+.xp-table tfoot tr:first-child th,
+.xp-table tfoot tr:first-child td {
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--line-strong);
+  font-weight: 700;
+}
+
+.xp-table tfoot tr:last-child th,
+.xp-table tfoot tr:last-child td {
+  border-bottom: 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.xp-table .penalty td:last-child {
+  color: var(--danger-fg);
+  font-weight: 800;
+}
+
+.xp-table .zero td:last-child {
+  color: var(--muted);
+}
+
+.xp-replay {
+  margin: 0.55rem 0 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.skills-block h4 {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 0.55rem;
+}
+
+.skill-bars {
+  list-style: none;
+  display: grid;
+  gap: 0.62rem;
+  margin: 0;
+  padding: 0;
+}
+
+.skill-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.15rem 0.5rem;
+  font-size: 0.78rem;
+}
+
+.skill-name {
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.skill-level {
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.skill-row meter {
+  display: block;
+  width: 100%;
+  height: 0.58rem;
+  margin-top: 0.24rem;
+  appearance: none;
+  background: var(--panel-3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+  accent-color: var(--accent);
+}
+
+.skill-row meter::-webkit-meter-bar {
+  background: var(--panel-3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.skill-row meter::-webkit-meter-optimum-value {
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.skill-row meter::-moz-meter-bar {
+  background: var(--accent);
+  border-radius: 999px;
 }
 
 .casefile-grid {
@@ -1285,8 +1511,9 @@ main {
 
   .start-layout,
   .console-grid,
-  .casefile-grid {
-    grid-template-columns: 1fr;
+  .casefile-grid,
+  .rpg-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .start-aside {

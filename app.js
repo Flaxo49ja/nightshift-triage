@@ -7,6 +7,8 @@ import {
   TICKET_STATUS, evidenceTarget, initialStatuses, markForKey, nextIndex, statusAfterAction,
   statusFor, tabTarget,
 } from "./ui-state.js";
+import { RULES, applyNight, emptyProfile, rankFor, skillLevels } from "./rpg.js";
+import { get as getProfile, set as setProfile } from "./profile-store.js";
 
 const UI = {
   en: {
@@ -139,6 +141,24 @@ const UI = {
     markEvent: "Mark event",
     langLabel: "Mudar para português",
     footerPractice: "Practice only on nightshift: the scenario file contains the answer key.",
+    rpgEyebrow: "Progress",
+    rpgHeading: "Night record",
+    rankLabel: "Rank",
+    rankUp: "Rank up — {rank}",
+    rankNext: "{xp} XP to {rank}",
+    rankMax: "Highest rank",
+    totalXp: "{xp} XP",
+    xpTableCaption: "XP from this assessment",
+    xpPart: "Part",
+    xpPoints: "XP",
+    overEscalation: "over-escalation",
+    nightXpTotal: "Night total",
+    nightXpGain: "Added to profile",
+    noNewXp: "No new XP — this score did not beat your best.",
+    skillLabel: "Skills",
+    skillLevel: "Level {level}",
+    skillNext: "{xp} XP to next level",
+    skillMax: "Max level",
   },
   pt: {
     appTitle: "nightshift triage",
@@ -270,6 +290,24 @@ const UI = {
     markEvent: "Marcar evento",
     langLabel: "Switch to English",
     footerPractice: "Apenas prática no nightshift: o ficheiro do cenário contém a chave de respostas.",
+    rpgEyebrow: "Progresso",
+    rpgHeading: "Registo da noite",
+    rankLabel: "Posto",
+    rankUp: "Subiste de posto — {rank}",
+    rankNext: "{xp} XP para {rank}",
+    rankMax: "Posto máximo",
+    totalXp: "{xp} XP",
+    xpTableCaption: "XP desta avaliação",
+    xpPart: "Parte",
+    xpPoints: "XP",
+    overEscalation: "escalonamento excessivo",
+    nightXpTotal: "Total da noite",
+    nightXpGain: "Adicionado ao perfil",
+    noNewXp: "Sem XP novo — esta pontuação não superou o teu melhor.",
+    skillLabel: "Competências",
+    skillLevel: "Nível {level}",
+    skillNext: "{xp} XP para o nível seguinte",
+    skillMax: "Nível máximo",
   },
 };
 
@@ -287,6 +325,7 @@ const state = {
   note: "",
   result: null,
   assessment: null,
+  profile: null,
   lastAction: null,
   tab: "summary",
   view: "workspace",
@@ -786,6 +825,91 @@ function verdictBadge(label) {
   return badge;
 }
 
+function rpgLabel(record) {
+  const lang = state.lang === "pt" ? "pt" : "en";
+  return record?.[lang] ?? record?.en ?? "";
+}
+
+function renderRpg() {
+  const profile = state.profile;
+  const panel = $("rpg-panel");
+  if (!profile?.lastNight) {
+    panel.hidden = true;
+    return;
+  }
+
+  const last = profile.lastNight;
+  const rank = rankFor(profile.xp);
+  panel.hidden = false;
+  $("rank-name").textContent = rpgLabel(rank);
+  $("rank-xp").textContent = t("totalXp").replace("{xp}", String(profile.xp));
+  if (rank.nextXp === null) {
+    $("rank-next").textContent = t("rankMax");
+  } else {
+    $("rank-next").textContent = t("rankNext")
+      .replace("{xp}", String(rank.nextXp - profile.xp))
+      .replace("{rank}", rpgLabel(rankFor(rank.nextXp)));
+  }
+
+  const banner = $("rank-banner");
+  if (last.rankUp) {
+    banner.textContent = t("rankUp").replace("{rank}", rpgLabel(last.rankAfter));
+    banner.hidden = false;
+  } else {
+    banner.textContent = "";
+    banner.hidden = true;
+  }
+
+  $("xp-caption").textContent = t("xpTableCaption");
+  const breakdown = $("xp-breakdown");
+  breakdown.replaceChildren();
+  for (const entry of last.breakdown) {
+    const row = document.createElement("tr");
+    if (entry.penalty) row.className = "penalty";
+    else if (entry.points === 0) row.className = "zero";
+    const label = entry.penalty
+      ? `${rpgLabel(entry)} · ${t("overEscalation")}`
+      : rpgLabel(entry);
+    const head = textNode("th", "", label);
+    head.scope = "row";
+    row.append(head, textNode("td", "", String(entry.points)));
+    breakdown.append(row);
+  }
+  $("xp-night-total").textContent = String(last.total);
+  $("xp-gain").textContent = last.gain > 0 ? `+${last.gain}` : "0";
+  const replay = $("xp-replay");
+  replay.hidden = last.gain > 0;
+  replay.textContent = last.gain > 0 ? "" : t("noNewXp");
+
+  const levels = skillLevels(profile);
+  const bars = $("skill-bars");
+  bars.replaceChildren();
+  for (const skill of RULES.skills) {
+    const info = levels[skill.id];
+    const item = document.createElement("li");
+    item.className = "skill-row";
+    const head = document.createElement("div");
+    head.className = "skill-head";
+    const levelText = t("skillLevel").replace("{level}", String(info.level));
+    const detail = info.nextXp === null
+      ? t("skillMax")
+      : t("skillNext").replace("{xp}", String(info.toNext));
+    head.append(
+      textNode("span", "skill-name", rpgLabel(skill)),
+      textNode("span", "skill-level", `${levelText} · ${detail}`),
+    );
+
+    const meter = document.createElement("meter");
+    meter.min = "0";
+    meter.max = String(info.progressMax);
+    meter.value = String(info.progress);
+    const meterLabel = `${rpgLabel(skill)}: ${levelText}, ${detail}`;
+    meter.setAttribute("aria-label", meterLabel);
+    item.append(head, meter);
+    bars.append(item);
+  }
+}
+
 function renderCasefile() {
   if (!state.assessment) return;
   const a = state.assessment;
@@ -819,6 +943,7 @@ function renderCasefile() {
     metric(t("recall"), recall),
     metric(t("precision"), precision),
   );
+  renderRpg();
 
   const noteList = $("casefile-note");
   noteList.replaceChildren();
@@ -972,6 +1097,8 @@ function decide(action) {
   state.assessment = assessTicket(state.scenario, state.marks, state.technique,
                                   state.note, action);
   state.result = state.assessment.result;
+  state.profile = applyNight(state.profile ?? emptyProfile(), state.level, state.assessment);
+  setProfile(state.profile);
   state.statuses[String(state.level)] = statusAfterAction(action);
   renderQueue();
   updateStatusBar();
@@ -998,6 +1125,8 @@ async function fetchJson(url, httpCode, jsonCode) {
 async function boot() {
   applyStatic();
   paintIcons();
+  state.profile = getProfile() ?? emptyProfile();
+  setProfile(state.profile);
   try {
     const story = validateStory(await fetchJson("story/chapter-1.json",
       "errStoryHttp", "errStoryJson"));
